@@ -1,0 +1,48 @@
+name: sdd-verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Trazabilidad C* → test
+        run: ./scripts/sdd-check-criteria
+
+      - name: Diff guard (contrato, tests debilitados, gates)
+        env:
+          SDD_BEFORE: ${{ github.event.before }}
+        run: ./scripts/sdd-diff-guard --phase ci
+
+      - name: Setup Node
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+
+      - name: Lint
+        if: hashFiles('package.json') != ''
+        run: npm run lint --if-present
+
+      - name: Typecheck
+        if: hashFiles('package.json') != ''
+        run: npm run typecheck --if-present
+
+      - name: Test
+        if: hashFiles('package.json') != ''
+        run: npm test --if-present
+
+      - name: Integración / E2E
+        if: hashFiles('package.json') != ''
+        run: npm run test:integration --if-present && npm run test:e2e --if-present

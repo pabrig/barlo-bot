@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Uso: sdd-check-criteria [feature]   (por defecto: specs/ACTIVE)
+# Falla si:
+#   - la sección de requisitos no funcionales tiene filas sin C* ni N/A
+#   - la sección de criterios no tiene ningún C* completado
+#   - algún C* no aparece como "C<n>:" en al menos un archivo de test
+set -euo pipefail
+
+FEATURE="${1:-}"
+if [ -z "$FEATURE" ]; then
+  [ -f specs/ACTIVE ] || { echo "❌ No existe specs/ACTIVE y no se pasó feature"; exit 2; }
+  FEATURE=$(tr -d '[:space:]' < specs/ACTIVE)
+fi
+SPEC="specs/$FEATURE/spec.md"
+[ -f "$SPEC" ] || { echo "❌ No existe $SPEC"; exit 2; }
+
+section() {
+  awk -v pat="$1" '
+    /^## / { inside = ($0 ~ pat) ; next }
+    inside && /^\|/ { print }
+  ' "$SPEC"
+}
+
+status=0
+
+nfr_rows=$(section "Requisitos no funcionales" | sed '1,2d' || true)
+if [ -n "$nfr_rows" ]; then
+  while IFS= read -r row; do
+    dim=$(echo "$row" | awk -F'|' '{gsub(/^ +| +$/, "", $2); print $2}')
+    ref=$(echo "$row" | awk -F'|' '{gsub(/^ +| +$/, "", $4); print $4}')
+    if ! echo "$ref" | grep -Eq '(^|[^A-Za-z0-9])C[0-9]+|N/A'; then
+      echo "❌ Requisito no funcional sin C* ni N/A: $dim"
+      status=1
+    fi
+  done <<< "$nfr_rows"
+fi
+
+ids=$(section "Criterios de aceptación" | grep -Ev '\| *\[ \] *… *\|' | grep -Eo '^\| *C[0-9]+ *\|' | grep -Eo 'C[0-9]+' | sort -u || true)
+if [ -z "$ids" ]; then
+  echo "❌ $SPEC no tiene criterios C* completados"
+  exit 1
+fi
+
+test_files=$(git ls-files --cached --others --exclude-standard 2>/dev/null \
+  | grep -E '(\.(test|spec)\.[cm]?[jt]sx?$|(^|/)test_[^/]+\.py$|_test\.(py|go)$|(^|/)(tests?|__tests__|e2e)/)' \
+  | grep -Ev '(^|/)(node_modules|dist|build|coverage)/' || true)
+
+if [ -z "$test_files" ]; then
+  echo "❌ No se encontraron archivos de test en el repo"
+  exit 1
+fi
+
+for id in $ids; do
+  if echo "$test_files" | tr '\n' '\0' | xargs -0 grep -lE "(^|[^A-Za-z0-9_])${id}:" >/dev/null 2>&1; then
+    echo "✅ $id"
+  else
+    echo "❌ $id sin test (se espera \"$id:\" en el nombre de un test)"
+    status=1
+  fi
+done
+
+exit $status

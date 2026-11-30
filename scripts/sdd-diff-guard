@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# Uso: sdd-diff-guard [--phase definir|lote|post-critica|ci] [--base <ref>] [--show] [feature]
+# Exit: 0 OK · 1 FAIL · 2 uso · 3 gate humano pendiente
+set -euo pipefail
+
+PHASE=lote
+BASE=""
+SHOW=0
+FEATURE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --phase) PHASE="${2:-}"; shift 2 ;;
+    --base) BASE="${2:-}"; shift 2 ;;
+    --show) SHOW=1; shift ;;
+    -h|--help) sed -n '2,3p' "$0"; exit 0 ;;
+    *) FEATURE="$1"; shift ;;
+  esac
+done
+case "$PHASE" in definir|lote|post-critica|ci) ;; *) echo "❌ --phase inválida: $PHASE"; exit 2 ;; esac
+
+git rev-parse -q --verify HEAD >/dev/null 2>&1 || { echo "❌ Se necesita un repo git con al menos un commit"; exit 2; }
+if [ -z "$FEATURE" ]; then
+  [ -f specs/ACTIVE ] || { echo "❌ No existe specs/ACTIVE y no se pasó feature"; exit 2; }
+  FEATURE=$(tr -d '[:space:]' < specs/ACTIVE)
+fi
+FDIR="specs/$FEATURE"
+SESSION="$FDIR/session.md"
+PLAN="$FDIR/plan.md"
+SPEC="$FDIR/spec.md"
+
+TEST_RE='(\.(test|spec)\.[cm]?[jt]sx?$|(^|/)test_[^/]+\.py$|_test\.(py|go)$|(^|/)(tests?|__tests__|e2e)/)'
+SKIP_RE='(^|[^A-Za-z0-9_])((it|test|describe)\.(only|skip|todo)|xit|xtest|xdescribe|fit|fdescribe)[[:space:]]*\(|@pytest\.mark\.skip|pytest\.skip\(|t\.Skip\('
+GATE_RE='(^|/)(migrations?|migrate)/|\.sql$|(^|/)\.env|(^|/)Dockerfile|(^|/)(deploy|infra|terraform|k8s|helm)/|^\.github/workflows/'
+THRESHOLD_FILE_RE='(^|/)((vitest|jest|vite|stryker)\.config\.[cm]?[jt]s|\.nycrc[^/]*|\.c8rc[^/]*|stryker\.conf[^/]*|package\.json|pyproject\.toml|setup\.cfg|\.coveragerc)$'
+THRESHOLD_KEY_RE='(branches|lines|functions|statements|thresholds|perFile|break|fail_under|fail-under)["'"'"' ]*[:=]'
+CONTRACT_ROW_RE='^[+-][[:space:]]*\|[[:space:]]*[VC][0-9]+[a-z]?[[:space:]]*\|'
+NOISE=(
+  ':(exclude)*package-lock.json' ':(exclude)*pnpm-lock.yaml' ':(exclude)*yarn.lock'
+  ':(exclude)*poetry.lock' ':(exclude)*Cargo.lock' ':(exclude)*go.sum'
+  ':(exclude)fixtures/*' ':(exclude)*/fixtures/*' ':(exclude)*/__snapshots__/*'
+  ':(exclude)dist/*' ':(exclude)build/*' ':(exclude)coverage/*'
+)
+
+status=0
+gate=0
+fail() { echo "❌ $*"; status=1; }
+warn() { echo "⚠️  $*"; }
+
+last_pass=""
+if [ -f "$SESSION" ]; then
+  last_pass=$(awk -F'|' '/^\|/ { s=$6; c=$4; gsub(/[ `]/, "", s); gsub(/[ `]/, "", c); if (s == "PASS" && c != "") last = c } END { print last }' "$SESSION")
+fi
+if [ -n "$last_pass" ] && ! git cat-file -e "$last_pass^{commit}" 2>/dev/null; then
+  fail "El commit $last_pass citado como PASS en $SESSION no existe (historia reescrita). No se reescribe historia en una feature activa."
+  last_pass=""
+fi
+
+resolve_base() {
+  if [ -n "$BASE" ]; then echo "$BASE"; return; fi
+  if [ "$PHASE" = ci ]; then
+    if [ -n "${GITHUB_BASE_REF:-}" ] && git rev-parse -q --verify "origin/$GITHUB_BASE_REF" >/dev/null; then
+      git merge-base HEAD "origin/$GITHUB_BASE_REF"; return
+    fi
+    if [ -n "${SDD_BEFORE:-}" ] && git cat-file -e "${SDD_BEFORE}^{commit}" 2>/dev/null; then
+      echo "$SDD_BEFORE"; return
+    fi
+  fi
+  if [ -n "$last_pass" ]; then echo "$last_pass"; return; fi
+  local b
+  for b in main master; do
+    if git rev-parse -q --verify "$b" >/dev/null && [ "$(git rev-parse "$b")" != "$(git rev-parse HEAD)" ]; then
+      git merge-base HEAD "$b"; return
+    fi
+  done
+  git rev-list --max-parents=0 HEAD | tail -1
+}
+BASE=$(resolve_base)
+git cat-file -e "$BASE^{commit}" 2>/dev/null || { echo "❌ Base inválida: $BASE"; exit 2; }
+
+echo "🔎 sdd-diff-guard · fase=$PHASE · base=$(git rev-parse --short "$BASE") · HEAD=$(git rev-parse --short HEAD)"
+
+dirty=$(git status --porcelain --untracked-files=all | sed -E 's/^.{3}//; s/.* -> //')
+
+case "$PHASE" in
+  lote)
+    [ -z "$dirty" ] || fail "Hay cambios sin commitear. Commiteá el lote (código y evidencia) antes de criticar:
+$(echo "$dirty" | sed 's/^/     /')"
+    ;;
+  post-critica)
+    other=$(echo "$dirty" | grep -vxF "$SESSION" | grep -v '^$' || true)
+    [ -z "$other" ] || fail "El crítico solo puede escribir $SESSION. Cambió además:
+$(echo "$other" | sed 's/^/     /')"
+    removed=$(git diff HEAD -- "$SESSION" | grep -E '^-[^-]' || true)
+    [ -z "$removed" ] || fail "$SESSION: el historial solo admite agregar filas; se borraron o editaron líneas:
+$(echo "$removed" | sed 's/^/     /')"
+    ;;
+  definir)
+    files="$dirty"
+    for c in $(git rev-list "$BASE..HEAD"); do
+      subject=$(git log -1 --format=%s "$c")
+      if [ "${subject#definir:}" != "$subject" ]; then
+        files="$files
+$(git diff-tree --no-commit-id --name-only -r "$c")"
+      fi
+    done
+    files=$(echo "$files" | grep -v '^$' | sort -u || true)
+    outside=$(echo "$files" | grep -v '^specs/' | grep -v '^$' || true)
+    [ -z "$outside" ] || fail "Definir solo puede tocar specs/. Cambió:
+$(echo "$outside" | sed 's/^/     /')"
+    ;;
+esac
+
+if [ "$PHASE" = lote ] || [ "$PHASE" = ci ]; then
+  for c in $(git rev-list --reverse "$BASE..HEAD"); do
+    changed_rows=$(git show --format= "$c" -- 'specs/*/plan.md' 'specs/*/spec.md' | grep -E "$CONTRACT_ROW_RE" || true)
+    [ -n "$changed_rows" ] || continue
+    subject=$(git log -1 --format=%s "$c")
+    non_specs=$(git diff-tree --no-commit-id --name-only -r "$c" | grep -v '^specs/' || true)
+    short=$(git rev-parse --short "$c")
+    case "$subject" in
+      definir:*)
+        if [ -n "$non_specs" ]; then
+          fail "Commit $short ($subject) cambia el contrato V*/C* y además código. Separar: Definir solo toca specs/."
+        else
+          echo "ℹ️  Contrato actualizado por Definir en $short ($subject)"
+        fi
+        ;;
+      *) fail "Commit $short ($subject) cambia filas V*/C* del contrato fuera de Definir. Volver a la fase Definir (commit con prefijo definir:)." ;;
+    esac
+  done
+
+  deleted=$(git diff --name-status -M --diff-filter=D "$BASE" HEAD | cut -f2 | grep -E "$TEST_RE" || true)
+  [ -z "$deleted" ] || fail "Se borraron archivos de test:
+$(echo "$deleted" | sed 's/^/     /')"
+
+  changed_tests=$(git diff --name-only -M --diff-filter=AMR "$BASE" HEAD | grep -E "$TEST_RE" || true)
+  if [ -n "$changed_tests" ]; then
+    test_diff=$(echo "$changed_tests" | tr '\n' '\0' | xargs -0 git diff -U0 "$BASE" HEAD --)
+    skips=$(echo "$test_diff" | grep -E '^\+[^+]' | grep -E "$SKIP_RE" || true)
+    [ -z "$skips" ] || fail "Se agregaron tests salteados o exclusivos (.only/.skip/xit/…):
+$(echo "$skips" | sed 's/^/     /')"
+
+    removed_ids=$(echo "$test_diff" | grep -E '^-[^-]' | grep -Eo '(^|[^A-Za-z0-9_])C[0-9]+:' | grep -Eo 'C[0-9]+' | sort -u || true)
+    current_tests=$(git ls-files | grep -E "$TEST_RE" || true)
+    for id in $removed_ids; do
+      if ! echo "$current_tests" | tr '\n' '\0' | xargs -0 grep -lE "(^|[^A-Za-z0-9_])${id}:" >/dev/null 2>&1; then
+        fail "$id dejó de tener test en este rango"
+      fi
+    done
+  fi
+
+  threshold_files=$(git diff --name-only --diff-filter=M "$BASE" HEAD | grep -E "$THRESHOLD_FILE_RE" || true)
+  for f in $threshold_files; do
+    lowered=$(git diff -U0 "$BASE" HEAD -- "$f" | grep -E '^-[^-]' | grep -E "$THRESHOLD_KEY_RE" || true)
+    [ -z "$lowered" ] || fail "Umbral de calidad modificado en $f (es contrato; va por Definir):
+$(echo "$lowered" | sed 's/^/     /')"
+  done
+
+  approved=""
+  [ -f "$SPEC" ] && approved=$(grep -E '^[[:space:]]*- Aprobado: `[^`]+`' "$SPEC" | grep -v '<!--' | grep -Eo 'Aprobado: `[^`]+`' | sed -E 's/^Aprobado: `//; s/`$//' || true)
+  gated=$(git diff --name-only "$BASE" HEAD | grep -E "$GATE_RE" || true)
+  for f in $gated; do
+    ok=0
+    for p in $approved; do case "$f" in "$p"*) ok=1 ;; esac; done
+    [ "$ok" = 1 ] && continue
+    if [ "$PHASE" = ci ]; then
+      echo "::warning file=$f::Gate humano: requiere aprobación explícita en el PR"
+    else
+      echo "🚧 Gate humano sin aprobar: $f (aprobación: línea \"- Aprobado: \`$f\`\" en $SPEC, escrita por el humano)"
+      gate=1
+    fi
+  done
+fi
+
+if [ "$PHASE" = lote ] && [ -f "$PLAN" ]; then
+  scope=$(awk '/^## 1\./ { inside = 1; next } /^## / { inside = 0 } inside' "$PLAN" | grep -Eo '`[^`]+`' | tr -d '`' | grep -v '^\[' || true)
+  if [ -n "$scope" ]; then
+    for f in $(git diff --name-only "$BASE" HEAD | grep -v '^specs/' || true); do
+      ok=0
+      for p in $scope; do case "$f" in "$p"*) ok=1 ;; esac; done
+      [ "$ok" = 1 ] || warn "Fuera de las áreas del plan (sección 1): $f"
+    done
+  fi
+fi
+
+echo "--- git diff --stat (sin lockfiles, fixtures, snapshots ni build)"
+git diff --stat "$BASE" HEAD -- . "${NOISE[@]}" || true
+
+if [ "$SHOW" = 1 ]; then
+  echo "--- git diff $(git rev-parse --short "$BASE")..HEAD (filtrado)"
+  git diff "$BASE" HEAD -- . "${NOISE[@]}"
+fi
+
+if [ "$status" -ne 0 ]; then exit 1; fi
+if [ "$gate" -ne 0 ]; then exit 3; fi
+echo "✅ diff OK"
