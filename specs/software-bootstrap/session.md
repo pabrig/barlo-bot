@@ -17,4 +17,4 @@ Estados válidos: `pendiente | listo para revalidar | PASS | FAIL | FAIL-flaky`.
 | # | Lote / tareas | Commit | Actor | Estado | Comandos V* | Criterios C* | Aviso a Cursor |
 |---|---------------|--------|-------|--------|-------------|--------------|----------------|
 | 1 | Lote 0 (0.1–0.4) | | cursor | pendiente | V0, V0b, V1, V2, V3 | C1, C2, C3, C4 | Implementar Lote 0: toolchain, manifiesto, mocks HAL y fixtures |
-| 2 | Lote 0 (0.1–0.4) | 5fb03f2 | cursor | listo para revalidar | V0 (0), V1 (0), V2 (0), V3 (0) | C1, C2, C3, C4 | Lote 0 implementado con evidencia completa y tests en verde; listo para auditoría |
+| 2 | Lote 0 (0.1–0.4) | d1fd905 | cursor | listo para revalidar | V0 (0), V1 (0), V2 (0), V3 (0) | C1, C2, C3, C4 | Lote 0 implementado con evidencia completa y tests en verde; listo para auditoría |

@@ -12,7 +12,7 @@ Las tareas se agrupan en lotes. Grok critica una vez por lote; un PASS cubre tod
 ### Lote 0 — tareas 0.1–0.4
 
 - [ ] **Tarea 0.1:** Manifiesto del proyecto, toolchain y versión fijada del runtime (Node.js/TypeScript, Vitest/tsx, ESLint) e integración del repositorio xiaozhi-esp32 bajo `firmware/xiaozhi-esp32`
-  - Evidencia: Commit `5fb03f2`. Manifiesto `package.json` configurado con dependencias fijadas y scripts `lint`, `typecheck`, `test`. Repositorio xiaozhi-esp32 clonado e integrado con estructura de CMakeLists y subcarpetas bajo `firmware/xiaozhi-esp32`.
+  - Evidencia: Commit `d1fd905`. Manifiesto `package.json` configurado con dependencias fijadas y scripts `lint`, `typecheck`, `test`. Repositorio xiaozhi-esp32 clonado e integrado con estructura de CMakeLists y subcarpetas bajo `firmware/xiaozhi-esp32`.
 - [ ] **Tarea 0.2:** Comandos `lint`, `typecheck`, `test` (unit) e integración ejecutables y en verde con tests base y mocks de hardware (`AudioMock`, `DisplayMock`, `ProtocolMock`) cubriendo C1 y C2
   - Evidencia: `npm run lint` (exit 0), `npm run typecheck` (exit 0), `npm test` (exit 0, 12 tests pasando en 1.8s). Cobertura de C1 y C2 verificada en `tests/bootstrap.test.ts`.
 - [ ] **Tarea 0.3:** Fixtures de entrada (válidos, inválidos, bordes de encoding/tamaño) y generador de volumen bajo `fixtures/`
