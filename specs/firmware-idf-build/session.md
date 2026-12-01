@@ -1,9 +1,9 @@
 # Sesión — firmware-idf-build
 
-- **Última tarea completada:** —
-- **En progreso:** Definir / Lote 0
-- **Bloqueo:** ESP-IDF no instalado en runner del agente (V8 manual)
-- **Próximo paso:** Implementar Lote 0, evidencia, criticar Grok
+- **Última tarea completada:** Lote 0 (0.1–0.3), PASS Grok fila 2
+- **En progreso:** Lote A (build IDF V8) cuando toolchain esté instalada
+- **Bloqueo:** ESP-IDF no instalado localmente (V8 manual)
+- **Próximo paso:** Instalar ESP-IDF 6.1+ y `./scripts/idf-build-barlo.sh`
 
 ## Historial de veredictos
 
