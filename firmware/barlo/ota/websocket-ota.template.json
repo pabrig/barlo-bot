@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "transport_preference": "websocket",
+  "websocket": {
+    "url": "__BARLO_WS_URL__",
+    "token": "__BARLO_WS_TOKEN__",
+    "version": 1
+  },
+  "mqtt": null
+}

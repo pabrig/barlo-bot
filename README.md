@@ -37,6 +37,12 @@ npm test
 # Demo interactiva por terminal (HAL → WS → MCP → FSM, sin hardware)
 npm run demo
 
+# Firmware ESP-IDF (XIAO ESP32-S3 Plus + WebSocket, sin flash)
+./scripts/idf-build-barlo.sh --check-only   # valida perfil y catálogo
+source $IDF_PATH/export.sh && ./scripts/idf-env-check.sh && ./scripts/idf-build-barlo.sh
+
+Ver `firmware/barlo/board-profiles/xiao-esp32s3-plus.json` y `specs/firmware-idf-build/spec.md` (surrogate `bread-compact-wifi` hasta port dedicado).
+
 # Verificación de trazabilidad C* -> tests
 ./scripts/sdd-check-criteria
 
