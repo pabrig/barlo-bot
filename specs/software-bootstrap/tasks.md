@@ -25,11 +25,11 @@ Las tareas se agrupan en lotes. Grok critica una vez por lote; un PASS cubre tod
 ### Lote A — tareas 1.1–1.3
 
 - [ ] **Tarea 1.1:** Módulo de protocolo y cliente WebSocket simulado con soporte de handshake (`hello`, `listen`), timeouts y reconexión (C6, C9, C10)
-  - Evidencia: _(tests pasando con IDs C6, C9, C10 + commit + fila PASS en session.md)_
+  - Evidencia: Commit `13ec58e`. Implementación en `src/protocol/client.ts` y tests verificados con exit 0 en `tests/protocol.test.ts` cubriendo C6 (timeout y backoff exponencial), C9 (descarte de duplicados) y C10 (fallback a Standby ante desconexión).
 - [ ] **Tarea 1.2:** Servidor y herramientas MCP simuladas con validación de encoding UTF-8 y límites de tamaño (C3, C7)
-  - Evidencia: _(tests pasando con IDs C3, C7 + commit + fila PASS en session.md)_
+  - Evidencia: Commit `13ec58e`. Implementación en `src/mcp/server.ts` con manejo de JSON-RPC 2.0 y validación estricta de UTF-8. Tests en `tests/fixtures.test.ts` pasando con exit 0 para C3 (límite 64KB) y C7 (rechazo de bytes corruptos).
 - [ ] **Tarea 1.3:** Máquina de estados simulada (`DeviceStateMachine`), logging estructurado y mediciones de recursos (C4, C5, C8, C11)
-  - Evidencia: _(tests pasando con IDs C4, C5, C8, C11 + commit + fila PASS en session.md)_
+  - Evidencia: Commit `13ec58e`. Implementación en `src/state/machine.ts` con cola FIFO de eventos y logger estructurado. Tests en `tests/bootstrap.test.ts` y `tests/state_machine.test.ts` pasando con exit 0 para C4 (duración < 10s), C5 (heap < 128MB), C8 (orden secuencial) y C11 (formato de logs).
 
 ## Cierre
 
