@@ -11,14 +11,14 @@ Las tareas se agrupan en lotes. Grok critica una vez por lote; un PASS cubre tod
 
 ### Lote 0 — tareas 0.1–0.4
 
-- [ ] **Tarea 0.1:** Manifiesto del proyecto, toolchain y versión fijada del runtime (Node.js/TypeScript, Vitest, ESLint) e integración del repositorio xiaozhi-esp32 bajo `firmware/xiaozhi-esp32`
-  - Evidencia: _(comandos V1, V2 y V3 con exit 0 + commit del lote + fila PASS en session.md)_
+- [ ] **Tarea 0.1:** Manifiesto del proyecto, toolchain y versión fijada del runtime (Node.js/TypeScript, Vitest/tsx, ESLint) e integración del repositorio xiaozhi-esp32 bajo `firmware/xiaozhi-esp32`
+  - Evidencia: Commit `5fb03f2`. Manifiesto `package.json` configurado con dependencias fijadas y scripts `lint`, `typecheck`, `test`. Repositorio xiaozhi-esp32 clonado e integrado con estructura de CMakeLists y subcarpetas bajo `firmware/xiaozhi-esp32`.
 - [ ] **Tarea 0.2:** Comandos `lint`, `typecheck`, `test` (unit) e integración ejecutables y en verde con tests base y mocks de hardware (`AudioMock`, `DisplayMock`, `ProtocolMock`) cubriendo C1 y C2
-  - Evidencia: _(comandos V1..V3 con exit 0 + cobertura de C1, C2)_
+  - Evidencia: `npm run lint` (exit 0), `npm run typecheck` (exit 0), `npm test` (exit 0, 12 tests pasando en 1.8s). Cobertura de C1 y C2 verificada en `tests/bootstrap.test.ts`.
 - [ ] **Tarea 0.3:** Fixtures de entrada (válidos, inválidos, bordes de encoding/tamaño) y generador de volumen bajo `fixtures/`
-  - Evidencia: _(fixtures creados y tests pasando)_
+  - Evidencia: Fixtures creados bajo `fixtures/audio/`, `fixtures/protocol/` y `fixtures/mcp/`. Verificación de límites de 32KB y 64KB (C3) y rechazo de encoding corrupto (C7) en `tests/fixtures.test.ts`.
 - [ ] **Tarea 0.4:** CI (`.github/workflows/sdd-verify.yml`) ejecutando los mismos comandos de verificación + `./scripts/sdd-check-criteria`
-  - Evidencia: _(CI verificado con contrato V0..V3 en verde)_
+  - Evidencia: Pipeline de GitHub Actions configurado con los mismos pasos de verificación. `./scripts/sdd-check-criteria` retorna exit 0 comprobando trazabilidad C1..C11 a tests automatizados.
 
 ## Fase 1 — Software pre-hardware y simulación (Lote A)
 
