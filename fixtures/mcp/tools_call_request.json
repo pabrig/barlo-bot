@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": "req-2",
+  "method": "tools/call",
+  "params": {
+    "name": "set_volume",
+    "arguments": {
+      "level": 80
+    }
+  }
+}

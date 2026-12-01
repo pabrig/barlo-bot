@@ -1,0 +1,28 @@
+{
+  "name": "barlo-bot",
+  "version": "1.0.0",
+  "description": "Software-first development and simulated environment for xiaozhi-esp32",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/**/*.test.ts"
+  },
+  "keywords": [
+    "xiaozhi-esp32",
+    "simulator",
+    "software-first",
+    "esp32",
+    "mcp"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/node": "^22.13.9",
+    "eslint": "^9.21.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.25.0"
+  }
+}
