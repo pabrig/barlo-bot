@@ -34,6 +34,9 @@ npm run typecheck
 # Suite de pruebas automatizadas y mocks
 npm test
 
+# Demo interactiva por terminal (HAL → WS → MCP → FSM, sin hardware)
+npm run demo
+
 # Verificación de trazabilidad C* -> tests
 ./scripts/sdd-check-criteria
 
