@@ -79,7 +79,7 @@ trap cleanup_overlay EXIT
 
 cp "$overlay_src" "$overlay_dst"
 
-echo "🔨 build.py --board ${board_type} --name ${build_name} -c ${overlay_name}"
+echo "🔨 build.py ${board_type} --name ${build_name} -c ${overlay_name}"
 cd "$XIAOZHI"
-python3 scripts/build.py --board "${board_type}" --name "${build_name}" -c "${overlay_name}"
+python3 scripts/build.py "${board_type}" --name "${build_name}" -c "${overlay_name}"
 echo "✅ Build finalizado. Artefactos en firmware/xiaozhi-esp32/build/"
