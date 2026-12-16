@@ -14,7 +14,7 @@
 | `#111622` | Paneles y header |
 | `#0d121c` | Campos y filas de emoción inactivas |
 | `border-white/10` | Bordes sutiles |
-| `cyan-500` | Acción primaria, emoción activa, toggles on |
+| `indigo-500` | Acción primaria (estilo Troko-Desk, acento índigo en lugar de verde) |
 | Sans system | Etiquetas y descripciones |
 | `font-mono` | IDs, URLs, `assetKey`, dimensiones, log |
 
