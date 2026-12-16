@@ -3,11 +3,17 @@
   "version": "1.0.0",
   "description": "Software-first development and simulated environment for xiaozhi-esp32",
   "type": "module",
+  "imports": {
+    "@barlo/core/*": "./src/*"
+  },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/**/*.test.ts",
-    "demo": "tsx scripts/demo-terminal.ts"
+    "demo": "tsx scripts/demo-terminal.ts",
+    "validate-preset": "tsx scripts/validate-preset.ts",
+    "studio:dev": "npm run dev --prefix apps/studio",
+    "studio:build": "npm run build --prefix apps/studio"
   },
   "keywords": [
     "xiaozhi-esp32",
@@ -21,9 +27,12 @@
   "devDependencies": {
     "@eslint/js": "^9.21.0",
     "@types/node": "^22.13.9",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
     "eslint": "^9.21.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
-    "typescript-eslint": "^8.25.0"
+    "typescript-eslint": "^8.25.0",
+    "vite": "^6.2.0"
   }
 }

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+apps/studio/dist/
+apps/studio/.next/
 coverage/
 .DS_Store
 *.log

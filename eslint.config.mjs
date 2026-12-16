@@ -8,6 +8,10 @@ export default [
     ignores: [
       'node_modules/',
       'dist/',
+      'apps/studio/dist/',
+      'apps/studio/.next/',
+      'apps/studio/next-env.d.ts',
+      'apps/studio/node_modules/',
       'firmware/',
       'specs/',
       'scripts/',

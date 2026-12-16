@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply antialiased text-[0.9375rem] leading-relaxed text-zinc-100;
+    background-color: #0a0a0b;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -25%, rgba(99, 102, 241, 0.18), transparent 55%),
+      radial-gradient(ellipse 50% 35% at 100% 0%, rgba(129, 140, 248, 0.1), transparent 50%),
+      radial-gradient(ellipse 40% 30% at 0% 100%, rgba(79, 70, 229, 0.08), transparent 45%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .studio-panel {
+    @apply rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-6;
+  }
+
+  .studio-input {
+    @apply min-h-11 w-full rounded-xl border border-white/[0.08] bg-black/25 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition;
+    @apply focus:border-indigo-400/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25;
+  }
+
+  .studio-input-mono {
+    @apply studio-input font-mono text-[0.8125rem];
+  }
+
+  .studio-btn-primary {
+    @apply min-h-11 rounded-full bg-indigo-500 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition;
+    @apply hover:bg-indigo-400 active:scale-[0.99];
+  }
+
+  .studio-btn-secondary {
+    @apply min-h-11 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 text-sm font-medium text-zinc-100 transition;
+    @apply hover:border-indigo-400/30 hover:bg-white/[0.06];
+  }
+
+  .studio-section-title {
+    @apply font-brand text-lg font-bold tracking-tight text-white sm:text-xl;
+  }
+
+  .studio-section-lead {
+    @apply mt-1.5 font-sans text-[0.9rem] leading-relaxed text-zinc-500;
+  }
+
+  .studio-label {
+    @apply font-sans text-[0.9rem] text-zinc-300;
+  }
+}

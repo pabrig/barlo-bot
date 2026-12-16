@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "name": "Barlo",
+    "locale": "es-AR",
+    "hardwareProfileId": "xiao-esp32s3-plus"
+  },
+  "display": {
+    "width": 128,
+    "height": 64,
+    "controller": "SH1106",
+    "emotions": {
+      "neutral": { "label": "Neutral", "assetKey": "emo_neutral" },
+      "happy": { "label": "Feliz", "assetKey": "emo_happy" }
+    }
+  },
+  "connections": {
+    "transportPreference": "websocket",
+    "websocket": {
+      "url": "wss://example.invalid/v1",
+      "token": "",
+      "version": 1
+    }
+  },
+  "capabilities": {
+    "mcp": true,
+    "glyphPush": false,
+    "aec": false
+  }
+}
