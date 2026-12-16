@@ -1,0 +1,38 @@
+# Tareas: Barlo Studio
+
+**Spec:** `specs/barlo-studio/spec.md`  
+**Plan:** `specs/barlo-studio/plan.md`  
+**Rama:** `feat/barlo-studio`
+
+## Fase 0 — Bootstrap (Lote 0)
+
+### Lote 0 — tareas 0.1–0.4
+
+- [ ] **Tarea 0.1:** `schemas/barlo-preset-v1.schema.json` + `fixtures/barlo-preset-v1-minimal.json`
+  - C1, C3, C8
+- [ ] **Tarea 0.2:** Script `npm run validate-preset` (Ajv) y tests `barlo_studio.test.ts` (C1,C3,C4,C8)
+- [ ] **Tarea 0.3:** Scaffold `apps/studio/` (Vite, alias `@barlo/core` → `src/`, scripts `studio:dev` / `studio:build`)
+- [ ] **Tarea 0.4:** `apps/studio/src/preview.ts` usa `DisplayMock(128, 64)` — test C5
+
+## Fase 1 — Portal MVP (Lote 1)
+
+### Lote 1 — tareas 1.1–1.3
+
+- [ ] **Tarea 1.1:** UI Perfil + Conexiones (transport `websocket`, campos url/token/version)
+- [ ] **Tarea 1.2:** UI Emociones + panel preview (render log + emoción actual)
+- [ ] **Tarea 1.3:** Export JSON validado (descarga); `npm run studio:build` — C2, C6, C7
+
+## Fase 2 — UX (Lote 2, opcional antes de backend)
+
+- [ ] **Tarea 2.1:** Import preset desde archivo + revalidación
+- [ ] **Tarea 2.2:** Borrador en `localStorage` (sin escribir tokens en repo)
+
+## Fase D — Backend (MVP2b, gate humano)
+
+- [ ] **Tarea D.1:** `definir:` API mínima OTA/preset (fuera de alcance MVP2a)
+
+## Cierre MVP2a
+
+- [ ] V0–V5,V7,V8 verdes
+- [ ] PASS Grok por lote implementado
+- [ ] PR `feat/barlo-studio` → `main` tras merge firmware o rebase acordado
