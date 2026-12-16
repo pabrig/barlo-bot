@@ -3,11 +3,11 @@
 ## 1. Enfoque y archivos / áreas afectadas
 
 ```text
-apps/studio/           # Vite, UI, preview canvas/log
-  vite.config.ts       # alias @barlo/core → ../../src
-  src/main.ts          # bootstrap UI
-  src/preview.ts       # DisplayMock 128×64
-  index.html
+apps/studio/           # Next.js static export + Tailwind (dark)
+  app/                 # App Router (layout, page)
+  components/          # StudioApp UI
+  lib/                 # preset, validate, preview, import, draft
+  next.config.mjs
 schemas/
   barlo-preset-v1.schema.json
 fixtures/
@@ -18,7 +18,7 @@ package.json           # studio:dev, studio:build, validate-preset
 specs/barlo-studio/*
 ```
 
-**Reutilización TS:** un solo `DisplayMock` en `src/mocks/display.ts`; el studio y los tests de bootstrap comparten comportamiento.
+**Reutilización TS:** un solo `DisplayMock` en `src/mocks/display.ts` vía `lib/preview.ts`; tests Node importan `lib/` sin duplicar lógica.
 
 **Backend (MVP2b, no en este plan operativo):** carpeta futura `services/barlo-config/` o integración OTA xiaozhi — solo mencionado en `tasks.md` Lote D.
 

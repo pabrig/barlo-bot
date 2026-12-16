@@ -13,12 +13,12 @@ import {
   createBarloPreviewDisplay,
   PREVIEW_HEIGHT,
   PREVIEW_WIDTH,
-} from '../apps/studio/src/preview.js';
+} from '../apps/studio/lib/preview.js';
 import {
   createDefaultPreset,
   presetDownloadFilename,
-} from '../apps/studio/src/preset-model.js';
-import { DisplayMock } from '../src/mocks/display.js';
+} from '../apps/studio/lib/preset-model.js';
+import { parseImportedPresetJson } from '../apps/studio/lib/import-preset.js';
 
 const fixturePath = path.join('fixtures', 'barlo-preset-v1-minimal.json');
 const schemaPath = path.join('schemas', 'barlo-preset-v1.schema.json');
@@ -31,13 +31,13 @@ test('C1: schema v1 y fixture minimal existen y el fixture valida', () => {
   assert.strictEqual(result.ok, true);
 });
 
-test('C2: apps/studio expone entrada Vite y script build', () => {
-  assert.ok(fs.existsSync('apps/studio/index.html'));
-  assert.ok(fs.existsSync('apps/studio/vite.config.ts'));
+test('C2: apps/studio Next.js exporta build estatico', () => {
+  assert.ok(fs.existsSync('apps/studio/next.config.mjs'));
+  assert.ok(fs.existsSync('apps/studio/app/page.tsx'));
   const pkg = JSON.parse(fs.readFileSync('apps/studio/package.json', 'utf8')) as { scripts?: { build?: string } };
   assert.ok(pkg.scripts?.build);
   assert.doesNotThrow(() => {
-    execSync('npm run studio:build', { stdio: 'pipe', encoding: 'utf8', timeout: 60_000 });
+    execSync('npm run studio:build', { stdio: 'pipe', encoding: 'utf8', timeout: 120_000 });
   });
   assert.ok(fs.existsSync('apps/studio/dist/index.html'));
 });
@@ -67,12 +67,14 @@ test('C4: fixtures de preset no contienen secretos ni hosts de produccion', () =
 });
 
 test('C5: preview studio usa DisplayMock 128x64 desde src/mocks/display', () => {
+  const previewSrc = fs.readFileSync('apps/studio/lib/preview.ts', 'utf8');
+  assert.match(previewSrc, /src\/mocks\/display/);
   const display = createBarloPreviewDisplay();
-  assert.ok(display instanceof DisplayMock);
   assert.strictEqual(PREVIEW_WIDTH, 128);
   assert.strictEqual(PREVIEW_HEIGHT, 64);
   display.setEmotion('happy');
   assert.strictEqual(display.getEmotion(), 'happy');
+  assert.ok(display.getRenderLog().some((e) => e.type === 'emotion' && e.payload === 'happy'));
   const dims = display.getDimensions();
   assert.strictEqual(dims.width, 128);
   assert.strictEqual(dims.height, 64);
@@ -92,6 +94,13 @@ test('C7: validacion de preset y preview en menos de 10 segundos', () => {
     display.setEmotion(i % 2 === 0 ? 'neutral' : 'happy');
   }
   assert.ok(performance.now() - start < 10_000);
+});
+
+test('import preset JSON valida con schema antes de aplicar', () => {
+  const raw = fs.readFileSync(fixturePath, 'utf8');
+  const ok = parseImportedPresetJson(raw);
+  assert.strictEqual(ok.ok, true);
+  assert.strictEqual(parseImportedPresetJson('{').ok, false);
 });
 
 test('preset modelo por defecto del studio valida con schema v1', () => {

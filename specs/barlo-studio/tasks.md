@@ -31,7 +31,11 @@
 ## Fase 2 — UX (Lote 2, opcional antes de backend)
 
 - [ ] **Tarea 2.1:** Import preset desde archivo + revalidación
+  - Evidencia: `lib/import-preset.ts`, botón en panel Exportar; test import
 - [ ] **Tarea 2.2:** Borrador en `localStorage` (sin escribir tokens en repo)
+  - Evidencia: `lib/draft-storage.ts`, debounce 400ms; `ux-phase2.md` + README checklist
+- [ ] **Tarea 2.3:** UI dark Next.js + Tailwind (layout 12 cols, toggles, sticky preview)
+  - Evidencia: `components/studio-app.tsx`, `specs/barlo-studio/ux-phase2.md`
 
 ## Fase D — Backend (MVP2b, gate humano)
 

@@ -1,4 +1,4 @@
-import { DisplayMock } from '../../../src/mocks/display.js';
+import { DisplayMock } from '../../../src/mocks/display';
 
 export const PREVIEW_WIDTH = 128;
 export const PREVIEW_HEIGHT = 64;

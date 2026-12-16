@@ -1,7 +1,7 @@
 # Sesión — barlo-studio
 
 - **Última tarea completada:** —
-- **En progreso:** Lote 1 implementado — commit `lote 1` pendiente
+- **En progreso:** Lote 2 UX (Next + Tailwind) — commit pendiente
 - **Bloqueo:** ninguno
 - **Próximo paso:** Grok Lote 0+1 o PR; Lote 2 opcional
 

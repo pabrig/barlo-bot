@@ -12,8 +12,8 @@
     "test": "tsx --test tests/**/*.test.ts",
     "demo": "tsx scripts/demo-terminal.ts",
     "validate-preset": "tsx scripts/validate-preset.ts",
-    "studio:dev": "vite --config apps/studio/vite.config.ts",
-    "studio:build": "vite build --config apps/studio/vite.config.ts"
+    "studio:dev": "npm run dev --prefix apps/studio",
+    "studio:build": "npm run build --prefix apps/studio"
   },
   "keywords": [
     "xiaozhi-esp32",
