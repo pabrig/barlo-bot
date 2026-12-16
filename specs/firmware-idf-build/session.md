@@ -1,9 +1,9 @@
 # Sesión — firmware-idf-build
 
-- **Última tarea completada:** Lote 0 (0.1–0.3), PASS Grok fila 2
-- **En progreso:** Lote A (V8 build IDF en local — validar evidencia y Grok)
-- **Bloqueo:** ninguno toolchain; pendiente formalizar V8 en historial + `[x]` tarea 1.1
-- **Próximo paso:** Registrar log build exit 0 + tamaño bin; PR `feat/firmware-idf-build`; inventario HW en `firmware/barlo/hardware/`
+- **Última tarea completada:** Lote A (1.1), PASS Grok fila 4
+- **En progreso:** Cierre feature — PR a `main`
+- **Bloqueo:** ninguno
+- **Próximo paso:** Merge PR; activar `barlo-studio` en `feat/barlo-studio`
 
 ## Historial de veredictos
 
