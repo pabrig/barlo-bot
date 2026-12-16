@@ -9,10 +9,13 @@
 ### Lote 0 — tareas 0.1–0.4
 
 - [ ] **Tarea 0.1:** `schemas/barlo-preset-v1.schema.json` + `fixtures/barlo-preset-v1-minimal.json`
-  - C1, C3, C8
-- [ ] **Tarea 0.2:** Script `npm run validate-preset` (Ajv) y tests `barlo_studio.test.ts` (C1,C3,C4,C8)
-- [ ] **Tarea 0.3:** Scaffold `apps/studio/` (Vite, alias `@barlo/core` → `src/`, scripts `studio:dev` / `studio:build`)
+  - Evidencia: `validate-preset` OK; tests C1,C3,C8
+- [ ] **Tarea 0.2:** Script `npm run validate-preset` (Ajv) y tests `barlo_studio.test.ts` (C1–C8)
+  - Evidencia: `./scripts/sdd-check-criteria` C1–C8; `npm test` verde
+- [ ] **Tarea 0.3:** Scaffold `apps/studio/` (Vite, scripts `studio:dev` / `studio:build`)
+  - Evidencia: `npm run studio:build` → `apps/studio/dist/index.html`
 - [ ] **Tarea 0.4:** `apps/studio/src/preview.ts` usa `DisplayMock(128, 64)` — test C5
+  - Evidencia: import `../../../src/mocks/display.js`; C5 PASS
 
 ## Fase 1 — Portal MVP (Lote 1)
 

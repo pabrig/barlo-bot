@@ -8,6 +8,7 @@ export default [
     ignores: [
       'node_modules/',
       'dist/',
+      'apps/studio/dist/',
       'firmware/',
       'specs/',
       'scripts/',
