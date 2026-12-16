@@ -1,7 +1,7 @@
 # Sesión — barlo-studio
 
 - **Última tarea completada:** —
-- **En progreso:** Lote 2 UX (Next + Tailwind) — commit pendiente
+- **En progreso:** PR a main — polish OLED, tipografía, hero
 - **Bloqueo:** ninguno
 - **Próximo paso:** Grok Lote 0+1 o PR; Lote 2 opcional
 

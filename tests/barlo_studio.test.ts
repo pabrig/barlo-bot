@@ -75,6 +75,7 @@ test('C5: preview studio usa DisplayMock 128x64 desde src/mocks/display', () => 
   display.setEmotion('happy');
   assert.strictEqual(display.getEmotion(), 'happy');
   assert.ok(display.getRenderLog().some((e) => e.type === 'emotion' && e.payload === 'happy'));
+  assert.ok(fs.existsSync('apps/studio/lib/oled-render.ts'));
   const dims = display.getDimensions();
   assert.strictEqual(dims.width, 128);
   assert.strictEqual(dims.height, 64);
