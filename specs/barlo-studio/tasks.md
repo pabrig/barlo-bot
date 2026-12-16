@@ -22,8 +22,11 @@
 ### Lote 1 — tareas 1.1–1.3
 
 - [ ] **Tarea 1.1:** UI Perfil + Conexiones (transport `websocket`, campos url/token/version)
+  - Evidencia: `apps/studio/src/main.ts` secciones Perfil y Conexiones
 - [ ] **Tarea 1.2:** UI Emociones + panel preview (render log + emoción actual)
+  - Evidencia: `preset-model.ts`, `preview-panel.ts`; botón Preview por emoción
 - [ ] **Tarea 1.3:** Export JSON validado (descarga); `npm run studio:build` — C2, C6, C7
+  - Evidencia: `validate-client.ts` + Ajv; `npm run studio:build` exit 0 (~1.2s)
 
 ## Fase 2 — UX (Lote 2, opcional antes de backend)
 

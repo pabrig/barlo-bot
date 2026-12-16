@@ -14,6 +14,10 @@ import {
   PREVIEW_HEIGHT,
   PREVIEW_WIDTH,
 } from '../apps/studio/src/preview.js';
+import {
+  createDefaultPreset,
+  presetDownloadFilename,
+} from '../apps/studio/src/preset-model.js';
 import { DisplayMock } from '../src/mocks/display.js';
 
 const fixturePath = path.join('fixtures', 'barlo-preset-v1-minimal.json');
@@ -88,6 +92,13 @@ test('C7: validacion de preset y preview en menos de 10 segundos', () => {
     display.setEmotion(i % 2 === 0 ? 'neutral' : 'happy');
   }
   assert.ok(performance.now() - start < 10_000);
+});
+
+test('preset modelo por defecto del studio valida con schema v1', () => {
+  const def = createDefaultPreset();
+  const result = validateBarloPreset(def);
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(presetDownloadFilename('Mi Barlo'), 'barlo-preset-v1-mi-barlo.json');
 });
 
 test('C8: connections.websocket alinea claves con plantilla OTA Barlo', () => {
