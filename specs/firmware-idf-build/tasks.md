@@ -19,8 +19,8 @@
 ### Lote A — tarea 1.1
 
 - [ ] **Tarea 1.1:** Compilación completa V8 con ESP-IDF ≥ 6.0.1 en máquina local
-  - Evidencia: log `idf-build-barlo` exit 0 + tamaño artefacto; C8
-  - Bloqueo aceptable: sin IDF instalado → dejar evidencia “pendiente hardware/toolchain”
+  - Evidencia: `./scripts/idf-build-barlo.sh` exit 0 (2025-12-16, IDF 6.1.1); `xiaozhi.bin` 2 527 968 B; `merged-binary.bin` 8 949 709 B en `firmware/xiaozhi-esp32/build/`; V0–V7 en verde; C8
+  - Inventario HW planificado: `firmware/barlo/hardware/` (port futuro, no altera surrogate)
 
 ## Cierre
 

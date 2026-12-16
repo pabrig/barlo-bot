@@ -8,8 +8,9 @@
   "xiaozhi": {
     "boardType": "bread-compact-wifi",
     "buildName": "bread-compact-wifi",
-    "surrogateNote": "Plus no tiene board_type propio en xiaozhi-esp32 vendoreado; surrogate S3 WiFi hasta port Seeed dedicado. La Plus bare no incluye mic OLED del breadboard: requiere expansión audio/display."
+    "surrogateNote": "Plus no tiene board_type propio en xiaozhi-esp32 vendoreado; surrogate S3 WiFi hasta port Seeed dedicado. Periféricos planificados en firmware/barlo/hardware/."
   },
+  "plannedHardware": "firmware/barlo/hardware/inventory.json",
   "sdkconfigAppend": [
     "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y",
     "CONFIG_PARTITION_TABLE_CUSTOM=y",
