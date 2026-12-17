@@ -20,9 +20,14 @@ El usuario descarga `barlo-preset-v1.json` y (futuro) lo aplica vía OTA/NVS o b
 - Tests Node que validan schema, fixtures y que el bundle del studio resuelve `DisplayMock`.
 - Scripts raíz: `npm run studio:dev`, `npm run studio:build`.
 
-### Fuera de alcance (MVP2b — feature o lote posterior)
+### Fuera de alcance (MVP2a)
 
 - Backend HTTP (OTA emulado, cuentas, multi-dispositivo).
+- Calendarios OAuth, MCP de servidor y recordatorios programados (borrador: [calendar-mcp-borrador.md](./calendar-mcp-borrador.md)).
+
+### Fuera de alcance (MVP2b — feature o lote posterior; ver borrador calendario)
+
+- Servicio backend hospedado (OAuth Google/Outlook/Apple, multi-cuenta, scheduler `alert`).
 - Empaquetado de assets SPIFFS / xiaozhi-assets-generator.
 - Editor pixel a pixel de sprites; solo mapa emoción → id/clave de asset.
 - Wi‑Fi provisioning (BluFi) en vivo.

@@ -10,3 +10,4 @@
 | 2025-12-16 | **Spike WS** `services/barlo-ws-spike` + `npm run ws:spike` (L0, sin SDD Lote D) | Probar protocolo xiaozhi sin placa; producción sigue en MVP2b |
 | 2025-12-16 | Studio **live preview** vía `ws-preview-bridge` + token en query | Cableado spike → OLED animado; PNG opcionales en `public/oled-sprites/` |
 | 2025-12-17 | **OpenWeather** Current Weather API para vista clima (vía proxy spike, key en `.env`) | Studio estático no expone `appid`; dispositivo futuro usará MCP/backend |
+| 2025-12-17 | **Calendarios:** Google + Outlook + Apple; **multi-cuenta**; recordatorio **voz+OLED**; backend **self-hosted**; **confirmación** antes de commit | Borrador [calendar-mcp-borrador.md](./calendar-mcp-borrador.md); tools en servidor, OAuth fuera del preset |

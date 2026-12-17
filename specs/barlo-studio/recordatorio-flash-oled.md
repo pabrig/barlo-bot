@@ -33,6 +33,10 @@ Los `assetKey` del preset exportado deben coincidir con los nombres de archivo (
 4. **Pantalla física** — SH1106 128×64: texto **blanco** 1-bit, ~una línea de pie (ver `apps/studio/docs/oled-hardware.md`).
 5. **Validar** — Tras flash: conexión WS real, `listen`, emoción `llm`, subtítulos / TTS en barra inferior del display.
 
+## Calendarios (futuro)
+
+Agenda por voz, multi-cuenta (Google/Outlook/Apple), confirmación y recordatorios voz+OLED: [calendar-mcp-borrador.md](./calendar-mcp-borrador.md). OAuth y tokens **solo en backend hospedado**, no en preset exportado.
+
 ## Vistas funcionales (L0, sin placa)
 
 Studio → pestaña **Vistas funcionales**: prototipo **Clima** (icono + °C + leyenda verde). Recordatorios y cotizaciones: placeholder hasta `definir:` preset v2 / MCP.

@@ -41,6 +41,16 @@
 
 - [ ] **Tarea D.1:** `definir:` API mínima OTA/preset (fuera de alcance MVP2a)
 
+## Fase E — Calendarios + MCP servidor (borrador, post D)
+
+Ver [calendar-mcp-borrador.md](./calendar-mcp-borrador.md).
+
+- [ ] **Tarea E.0:** `definir:` formalizar borrador → spec aprobada + preset v2 schema
+- [ ] **Tarea E.1:** Backend hospedado OAuth Google, tools `propose`/`commit`, confirmación vocal
+- [ ] **Tarea E.2:** Multi-cuenta; Outlook (Graph); scheduler → `alert`/`tts` WS
+- [ ] **Tarea E.3:** Apple (CalDAV) alcance acotado; Studio integraciones + enlace panel OAuth
+- [ ] **Tarea E.4:** Vista Recordatorios OLED acoplada a payload `alert` real
+
 ## Cierre MVP2a
 
 - [ ] V0–V5,V7,V8 verdes
