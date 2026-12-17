@@ -1,16 +1,55 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { drawOledFrame, OLED_LOGICAL_HEIGHT, OLED_LOGICAL_WIDTH } from '../lib/oled-render';
+import { useEffect, useRef, useState } from 'react';
+import {
+  drawOledFrame,
+  OLED_LOGICAL_HEIGHT,
+  OLED_LOGICAL_WIDTH,
+  type OledActivityMode,
+} from '../lib/oled-render';
+import { loadOledSprite } from '../lib/oled-sprite';
 
 type OledPreviewCanvasProps = {
   emotion: string;
   message: string;
+  activity?: OledActivityMode;
+  assetKey?: string;
   pixelScale?: number;
+  className?: string;
 };
 
-export function OledPreviewCanvas({ emotion, message, pixelScale = 2 }: OledPreviewCanvasProps) {
+export function OledPreviewCanvas({
+  emotion,
+  message,
+  activity = 'idle',
+  assetKey = '',
+  pixelScale = 2,
+  className = '',
+}: OledPreviewCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const activityRef = useRef(activity);
+  const emotionRef = useRef(emotion);
+  const messageRef = useRef(message);
+  const spriteRef = useRef<CanvasImageSource | null>(null);
+  const [spriteEpoch, setSpriteEpoch] = useState(0);
+
+  activityRef.current = activity;
+  emotionRef.current = emotion;
+  messageRef.current = message;
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadOledSprite(assetKey).then((img) => {
+      if (cancelled) {
+        return;
+      }
+      spriteRef.current = img;
+      setSpriteEpoch((n) => n + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [assetKey]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -21,8 +60,20 @@ export function OledPreviewCanvas({ emotion, message, pixelScale = 2 }: OledPrev
     if (!ctx) {
       return;
     }
-    drawOledFrame(ctx, emotion, message, pixelScale);
-  }, [emotion, message, pixelScale]);
+
+    let raf = 0;
+    const paint = (timeMs: number) => {
+      drawOledFrame(ctx, emotionRef.current, messageRef.current, pixelScale, {
+        activity: activityRef.current,
+        timeMs,
+        animate: true,
+        sprite: spriteRef.current,
+      });
+      raf = requestAnimationFrame(paint);
+    };
+    raf = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(raf);
+  }, [pixelScale, spriteEpoch]);
 
   const width = OLED_LOGICAL_WIDTH * pixelScale;
   const height = OLED_LOGICAL_HEIGHT * pixelScale;
@@ -32,10 +83,10 @@ export function OledPreviewCanvas({ emotion, message, pixelScale = 2 }: OledPrev
       ref={canvasRef}
       width={width}
       height={height}
-      className="w-full max-w-md rounded-2xl border border-indigo-500/25 bg-black image-rendering-pixelated"
+      className={`block w-full image-rendering-pixelated ${className}`}
       style={{ aspectRatio: '2 / 1' }}
       role="img"
-      aria-label={`Vista OLED: emoción ${emotion}${message ? `, mensaje ${message}` : ''}`}
+      aria-label={`Pantalla OLED, emoción ${emotion}, modo ${activity}${message ? `, ${message}` : ''}`}
     />
   );
 }

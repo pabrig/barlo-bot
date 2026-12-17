@@ -12,7 +12,14 @@ import {
 import { validatePresetForExport } from '../lib/validate-client';
 import { parseImportedPresetJson } from '../lib/import-preset';
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft-storage';
-import { lastTextFromRenderLog, OLED_FACE_EMOTIONS } from '../lib/oled-render';
+import { lastTextFromRenderLog, type OledActivityMode } from '../lib/oled-render';
+import { buildVoiceTurnPhases, runVoiceTurnSimulation } from '../lib/voice-turn-simulator';
+import {
+  BarloWsPreviewSession,
+  type WsPreviewSnapshot,
+  initialWsPreviewSnapshot,
+} from '../lib/ws-preview-bridge';
+import { OledDeviceFrame } from './oled-device-frame';
 import { OledPreviewCanvas } from './oled-preview-canvas';
 
 const CAPABILITIES = [
@@ -53,6 +60,13 @@ export function StudioApp() {
   }>({ tone: 'idle', message: 'Validá y descargá el preset JSON.' });
   const [draftNote, setDraftNote] = useState<string | null>(null);
   const [previewTick, setPreviewTick] = useState(0);
+  const [previewActivity, setPreviewActivity] = useState<OledActivityMode>('idle');
+  const [simEmotionOverride, setSimEmotionOverride] = useState<string | null>(null);
+  const [simMessageOverride, setSimMessageOverride] = useState<string | null>(null);
+  const [simRunning, setSimRunning] = useState(false);
+  const simAbortRef = useRef<AbortController | null>(null);
+  const wsSessionRef = useRef<BarloWsPreviewSession | null>(null);
+  const [wsPreview, setWsPreview] = useState<WsPreviewSnapshot>(initialWsPreviewSnapshot);
   const importRef = useRef<HTMLInputElement>(null);
 
   const refreshPreview = useCallback((emotion: string) => {
@@ -86,7 +100,91 @@ export function StudioApp() {
     return [...renderLogForward].slice(-12).reverse();
   }, [renderLogForward]);
 
-  const oledMessage = useMemo(() => lastTextFromRenderLog(renderLogForward), [renderLogForward]);
+  const wsDrivesPreview = wsPreview.connected;
+
+  const oledMessage = useMemo(() => {
+    if (wsDrivesPreview) {
+      return wsPreview.message;
+    }
+    if (simMessageOverride !== null) {
+      return simMessageOverride;
+    }
+    return lastTextFromRenderLog(renderLogForward);
+  }, [renderLogForward, simMessageOverride, wsDrivesPreview, wsPreview.message]);
+
+  const oledEmotion = wsDrivesPreview
+    ? wsPreview.emotion
+    : simEmotionOverride ?? activeEmotion;
+
+  const previewActivityLive = wsDrivesPreview ? wsPreview.activity : previewActivity;
+
+  const activeAssetKey =
+    preset.display.emotions[oledEmotion]?.assetKey ??
+    preset.display.emotions[activeEmotion]?.assetKey ??
+    'emo_neutral';
+
+  useEffect(() => {
+    const session = new BarloWsPreviewSession(setWsPreview);
+    wsSessionRef.current = session;
+    return () => session.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => simAbortRef.current?.abort();
+  }, []);
+
+  const resetSimulationUi = useCallback(() => {
+    setPreviewActivity('idle');
+    setSimEmotionOverride(null);
+    setSimMessageOverride(null);
+    setSimRunning(false);
+  }, []);
+
+  const applyActivity = useCallback((mode: OledActivityMode) => {
+    simAbortRef.current?.abort();
+    simAbortRef.current = null;
+    setSimRunning(false);
+    setSimEmotionOverride(null);
+    setSimMessageOverride(null);
+    setPreviewActivity(mode);
+    if (mode === 'thinking') {
+      setSimMessageOverride('');
+    }
+  }, []);
+
+  const runVoiceTurn = useCallback(async () => {
+    simAbortRef.current?.abort();
+    const controller = new AbortController();
+    simAbortRef.current = controller;
+    setSimRunning(true);
+    const phases = buildVoiceTurnPhases(sampleText);
+    try {
+      await runVoiceTurnSimulation(
+        phases,
+        (phase) => {
+          setPreviewActivity(phase.activity);
+          setSimEmotionOverride(phase.emotion);
+          setSimMessageOverride(phase.message);
+          displayRef.current.setEmotion(phase.emotion);
+          if (phase.message.trim()) {
+            displayRef.current.drawText(phase.message);
+          }
+          setPreviewTick((n) => n + 1);
+        },
+        controller.signal
+      );
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      throw err;
+    } finally {
+      if (simAbortRef.current === controller) {
+        simAbortRef.current = null;
+        setSimRunning(false);
+      }
+    }
+  }, [sampleText]);
 
   const updatePreset = (patch: (p: BarloPresetV1) => void) => {
     setPreset((prev) => {
@@ -238,6 +336,52 @@ export function StudioApp() {
                 <input className="studio-input-mono" readOnly value={String(preset.connections.websocket.version)} />
               </label>
             </div>
+            <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-white/[0.08] bg-black/25 p-3.5">
+              <p className="text-xs leading-relaxed text-zinc-500">
+                Cableado al spike: <span className="font-mono text-zinc-400">npm run ws:spike</span> y URL{' '}
+                <span className="font-mono text-zinc-400">ws://127.0.0.1:8765/</span>. El token viaja en query
+                (navegador).
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="studio-btn-primary !min-h-11"
+                  disabled={wsPreview.connected}
+                  onClick={() => {
+                    simAbortRef.current?.abort();
+                    resetSimulationUi();
+                    wsSessionRef.current?.connect(
+                      preset.connections.websocket.url,
+                      preset.connections.websocket.token
+                    );
+                  }}
+                >
+                  Conectar live preview
+                </button>
+                <button
+                  type="button"
+                  className="studio-btn-secondary !min-h-11"
+                  disabled={!wsPreview.connected}
+                  onClick={() => wsSessionRef.current?.disconnect()}
+                >
+                  Desconectar
+                </button>
+                <button
+                  type="button"
+                  className="studio-btn-secondary !min-h-11"
+                  disabled={!wsPreview.connected}
+                  onClick={() => wsSessionRef.current?.sendListenStart(sampleText)}
+                >
+                  Enviar listen
+                </button>
+              </div>
+              <p className="font-mono text-xs text-zinc-500">
+                {wsPreview.connected ? '● conectado' : '○ offline'}
+                {wsPreview.sessionId ? ` · session ${wsPreview.sessionId.slice(0, 8)}…` : ''}
+                {wsPreview.lastEvent ? ` · ${wsPreview.lastEvent}` : ''}
+                {wsPreview.error ? ` · ${wsPreview.error}` : ''}
+              </p>
+            </div>
           </section>
 
           <section className="studio-panel">
@@ -284,27 +428,39 @@ export function StudioApp() {
           </section>
 
           <section className="studio-panel">
-            <SectionHeader title="Emociones" lead="Etiquetas y assetKey por estado; Preview en el panel OLED." />
-            <p className="-mt-2 mb-4 font-sans text-[0.85rem] leading-relaxed text-zinc-500">
-              Cada <span className="font-mono text-zinc-400">assetKey</span> apunta al id de un sprite en el
-              paquete de assets del firmware (p. ej. xiaozhi-assets). Podés usar otras claves si empaquetás
-              tus propias imágenes con ese nombre; el Studio guarda la referencia en el JSON — no sube archivos
-              aún. El preview OLED usa caras genéricas para probar estados.
+            <SectionHeader
+              title="Emociones"
+              lead="Mapeá cada estado a un sprite del firmware (ojos en OLED). La vista del dispositivo está a la derecha."
+            />
+            <p className="-mt-2 mb-4 text-sm leading-relaxed text-zinc-500">
+              <span className="font-mono text-zinc-400">assetKey</span> es el id en el paquete de assets (xiaozhi u
+              otro). El Studio solo guarda la referencia; el preview local dibuja ojos y cejas genéricos, sin boca.
             </p>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               {Object.entries(preset.display.emotions).map(([key, entry]) => {
                 const selected = activeEmotion === key;
                 return (
-                  <div
+                  <button
                     key={key}
-                    className={`grid gap-3 rounded-2xl border p-3.5 sm:grid-cols-[minmax(5rem,6rem)_1fr_1fr_auto] sm:items-end ${
+                    type="button"
+                    onClick={() => {
+                      simAbortRef.current?.abort();
+                      setSimEmotionOverride(null);
+                      setSimMessageOverride(null);
+                      setPreviewActivity('idle');
+                      setActiveEmotion(key);
+                    }}
+                    className={`grid w-full gap-3 rounded-2xl border p-3.5 text-left transition sm:grid-cols-[5.5rem_1fr_1fr] sm:items-end ${
                       selected
-                        ? 'border-indigo-400/45 bg-indigo-500/[0.08] shadow-[0_0_24px_rgba(99,102,241,0.12)]'
-                        : 'border-white/[0.08] bg-black/20'
+                        ? 'border-indigo-400/45 bg-indigo-500/[0.08] ring-1 ring-indigo-400/20'
+                        : 'border-white/[0.08] bg-black/20 hover:border-white/15'
                     }`}
                   >
                     <span className="font-mono text-sm text-indigo-300">{key}</span>
-                    <label className="flex flex-col gap-1 text-xs text-zinc-500">
+                    <label
+                      className="flex flex-col gap-1 text-xs text-zinc-500"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       etiqueta
                       <input
                         className="studio-input"
@@ -316,7 +472,10 @@ export function StudioApp() {
                         }
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs text-zinc-500">
+                    <label
+                      className="flex flex-col gap-1 text-xs text-zinc-500"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       assetKey
                       <input
                         className="studio-input-mono"
@@ -328,18 +487,7 @@ export function StudioApp() {
                         }
                       />
                     </label>
-                    <button
-                      type="button"
-                      className={`min-h-11 rounded-full px-4 text-sm font-medium transition ${
-                        selected
-                          ? 'studio-btn-primary !min-h-11 !py-0'
-                          : 'studio-btn-secondary !min-h-11 !py-0'
-                      }`}
-                      onClick={() => setActiveEmotion(key)}
-                    >
-                      Preview
-                    </button>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -349,32 +497,23 @@ export function StudioApp() {
         <aside className="flex flex-col gap-6 lg:col-span-5 lg:sticky lg:top-8 lg:self-start xl:col-span-4">
           <section className="studio-panel ring-1 ring-indigo-500/10">
             <SectionHeader
-              title="Pantalla OLED"
-              lead="Vista aproximada 128×64: ojos según emoción y barra con el último mensaje."
+              title="Dispositivo"
+              lead="Vista de la pantalla OLED (ojos + leyenda). No es el sprite final del firmware."
             />
-            <p className="mb-3 text-sm text-zinc-400">
-              Emoción:{' '}
-              <span className="font-mono text-indigo-300">{preset.display.emotions[activeEmotion]?.label ?? activeEmotion}</span>
-              <span className="text-zinc-600"> · </span>
-              <span className="font-mono text-zinc-500">{activeEmotion}</span>
+            <OledDeviceFrame
+              caption={`${preset.display.emotions[oledEmotion]?.label ?? oledEmotion} · ${previewActivityLive}${wsDrivesPreview ? ' · live' : ''}`}
+            >
+              <OledPreviewCanvas
+                emotion={oledEmotion}
+                message={oledMessage}
+                activity={previewActivityLive}
+                assetKey={activeAssetKey}
+              />
+            </OledDeviceFrame>
+            <p className="mt-4 mb-3 text-xs text-zinc-500">
+              Ojos tipo óvalo vertical (blanco). Leyenda en verde terminal, sin barra separadora — ver{' '}
+              <span className="font-mono text-zinc-400">apps/studio/docs/oled-sprites.md</span> para exportar tus PNG.
             </p>
-            <OledPreviewCanvas emotion={activeEmotion} message={oledMessage} />
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {OLED_FACE_EMOTIONS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setActiveEmotion(key)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-mono transition ${
-                    activeEmotion === key
-                      ? 'bg-indigo-500 text-white'
-                      : 'border border-white/10 bg-black/30 text-zinc-400 hover:border-indigo-400/30'
-                  }`}
-                >
-                  {key}
-                </button>
-              ))}
-            </div>
             <label className="mb-3 flex flex-col gap-1.5 text-sm text-zinc-300">
               Texto de prueba
               <input
@@ -384,13 +523,55 @@ export function StudioApp() {
                 onChange={(e) => setSampleText(e.target.value)}
               />
             </label>
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className="studio-btn-secondary !min-h-11"
+                disabled={simRunning}
+                onClick={() => applyActivity('listening')}
+              >
+                Escuchando
+              </button>
+              <button
+                type="button"
+                className="studio-btn-secondary !min-h-11"
+                disabled={simRunning}
+                onClick={() => applyActivity('thinking')}
+              >
+                Pensando…
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`studio-btn-primary mb-2 w-full ${simRunning ? 'opacity-80' : ''}`}
+              disabled={simRunning}
+              onClick={() => void runVoiceTurn()}
+            >
+              {simRunning ? 'Simulando turno…' : 'Simular turno de voz'}
+            </button>
+            <button
+              type="button"
+              className="studio-btn-secondary mb-3 w-full"
+              disabled={!simRunning && previewActivity === 'idle' && simEmotionOverride === null}
+              onClick={() => {
+                simAbortRef.current?.abort();
+                resetSimulationUi();
+                refreshPreview(activeEmotion);
+              }}
+            >
+              Detener / volver a idle
+            </button>
             <button
               type="button"
               className="studio-btn-secondary mb-5 w-full"
               onClick={() => {
                 const text = sampleText.trim();
                 if (text) {
+                  applyActivity('speaking');
+                  setSimEmotionOverride(activeEmotion);
+                  setSimMessageOverride(text);
                   displayRef.current.drawText(text);
+                  displayRef.current.setEmotion(activeEmotion);
                   setPreviewTick((n) => n + 1);
                 }
               }}

@@ -7,3 +7,5 @@
 | 2025-12-16 | Pantalla preview **128×64** alineada a `inventory.json` SH1106 | Coherencia con hardware planificado |
 | 2025-12-16 | Rama **`feat/barlo-studio`** separada de firmware | PRs independientes; firmware en PR #1 |
 | 2025-12-16 | **Next.js 15** (`output: 'export'`) + Tailwind en lugar de Vite para Fase 2 UX | Brief UI dark + estático sin backend; `lib/` compartido con tests |
+| 2025-12-16 | **Spike WS** `services/barlo-ws-spike` + `npm run ws:spike` (L0, sin SDD Lote D) | Probar protocolo xiaozhi sin placa; producción sigue en MVP2b |
+| 2025-12-16 | Studio **live preview** vía `ws-preview-bridge` + token en query | Cableado spike → OLED animado; PNG opcionales en `public/oled-sprites/` |
