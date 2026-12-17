@@ -10,6 +10,8 @@ Terminal 1:
 npm run ws:spike
 ```
 
+En el navegador abrí **`http://127.0.0.1:8765/`** (HTTP, no `ws://`). Ahí podés conectar el WebSocket con un botón. La barra de direcciones **no** acepta URLs `ws://`.
+
 Variables (archivo **`.env`** en la raíz del repo, ver **`.env.example`**):
 
 ```bash

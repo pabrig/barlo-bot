@@ -8,6 +8,7 @@ import {
   newSessionId,
   verifyBearerToken,
 } from './protocol.js';
+import { renderWsSpikeDevPlaygroundHtml } from './dev-playground.js';
 
 export interface BarloWsSpikeOptions {
   host?: string;
@@ -60,10 +61,20 @@ export async function startBarloWsSpike(
   const token = options.token?.trim() || undefined;
   const log = options.onLog ?? (() => {});
 
-  const httpServer = createServer((_req, res) => {
+  const playgroundHtml = renderWsSpikeDevPlaygroundHtml();
+
+  const httpServer = createServer((req, res) => {
+    const pathOnly = req.url?.split('?')[0] ?? '/';
+    if (req.method === 'GET' && (pathOnly === '/' || pathOnly === '/dev')) {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(playgroundHtml);
+      return;
+    }
     res.statusCode = 426;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('Barlo WS spike — use WebSocket upgrade on this port.\n');
+    res.end('Barlo WS spike — WebSocket en esta URL; abrí http://127.0.0.1:' + port + '/ en el navegador.\n');
   });
 
   const wss = new WebSocketServer({ noServer: true });

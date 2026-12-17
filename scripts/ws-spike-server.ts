@@ -15,15 +15,15 @@ const handle = await startBarloWsSpike({
   onLog: (line) => console.log(`[ws-spike] ${line}`),
 });
 
-console.log(
-  `Barlo WebSocket spike escuchando en ws://${host === '0.0.0.0' ? '127.0.0.1' : host}:${handle.port}/`
-);
+const browseHost = host === '0.0.0.0' ? '127.0.0.1' : host;
+console.log(`Navegador (HTTP):  http://${browseHost}:${handle.port}/`);
+console.log(`WebSocket:         ws://${browseHost}:${handle.port}/`);
 if (token) {
-  console.log('Autenticación: header Authorization: Bearer <BARLO_WS_TOKEN>');
+  console.log('Token: pegalo en la página web o en Studio; también ?token= en la URL del WS.');
 } else {
   console.log('Sin BARLO_WS_TOKEN — handshake abierto (solo desarrollo).');
 }
-console.log('Cliente: npm run ws:spike:client');
+console.log('Terminal: npm run ws:spike:client  ·  Studio: Conectar live preview');
 console.log('Ctrl+C para salir.');
 
 const shutdown = async () => {
