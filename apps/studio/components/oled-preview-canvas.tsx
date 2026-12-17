@@ -5,6 +5,7 @@ import {
   drawOledFrame,
   OLED_LOGICAL_HEIGHT,
   OLED_LOGICAL_WIDTH,
+  OLED_PREVIEW_PIXEL_SCALE,
   type OledActivityMode,
 } from '../lib/oled-render';
 import { loadOledSprite } from '../lib/oled-sprite';
@@ -23,7 +24,7 @@ export function OledPreviewCanvas({
   message,
   activity = 'idle',
   assetKey = '',
-  pixelScale = 2,
+  pixelScale = OLED_PREVIEW_PIXEL_SCALE,
   className = '',
 }: OledPreviewCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

@@ -15,7 +15,8 @@
     "studio:dev": "npm run dev --prefix apps/studio",
     "studio:build": "npm run build --prefix apps/studio",
     "ws:spike": "tsx scripts/ws-spike-server.ts",
-    "ws:spike:client": "tsx scripts/ws-spike-client.ts"
+    "ws:spike:client": "tsx scripts/ws-spike-client.ts",
+    "weather:check": "tsx scripts/openweather-check.ts"
   },
   "keywords": [
     "xiaozhi-esp32",

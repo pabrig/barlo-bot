@@ -29,6 +29,16 @@ npm run ws:spike:client
 # o BARLO_WS_URL=ws://127.0.0.1:8765/ npm run ws:spike:client
 ```
 
+## Clima (OpenWeather)
+
+Añadí en `.env` tu `OPENWEATHER_API_KEY` ([Current Weather 2.5](https://openweathermap.org/current)). El spike hace de proxy:
+
+```http
+GET http://127.0.0.1:8765/api/weather?city=Buenos%20Aires
+```
+
+Studio → **Vistas funcionales → Clima → Actualizar desde OpenWeather** llama a ese endpoint (la key **no** va al browser).
+
 ## Qué valida hoy
 
 | Paso | Dispositivo | Spike |

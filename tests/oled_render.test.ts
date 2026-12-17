@@ -6,8 +6,8 @@ import {
   lastTextFromRenderLog,
   normalizeOledEmotion,
   OLED_FACE_EMOTIONS,
+  formatLegendLine,
   OLED_STATUS_TEXT_Y,
-  OLED_TERMINAL_GREEN,
   statusMessageForActivity,
 } from '../apps/studio/lib/oled-render.js';
 import { buildVoiceTurnPhases } from '../apps/studio/lib/voice-turn-simulator.js';
@@ -42,11 +42,11 @@ test('OLED: actividad cambia emoción efectiva y mensaje de estado', () => {
   assert.strictEqual(statusMessageForActivity('thinking', 'custom'), 'custom');
 });
 
-test('OLED: leyenda verde terminal y truncado', () => {
-  assert.strictEqual(OLED_STATUS_TEXT_Y, 50);
-  assert.match(OLED_TERMINAL_GREEN, /^#[0-9a-f]{6}$/i);
+test('OLED: caption monocromo y truncado para 128px', () => {
+  assert.strictEqual(OLED_STATUS_TEXT_Y, 54);
+  assert.strictEqual(formatLegendLine('ab'), 'ab');
   assert.strictEqual(formatOledStatusLine('texto corto'), 'texto corto');
-  assert.strictEqual(formatOledStatusLine('abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnopqrs…');
+  assert.strictEqual(formatOledStatusLine('abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnop…');
 });
 
 test('OLED: fases de turno de voz cubren escuchar pensar y hablar', () => {

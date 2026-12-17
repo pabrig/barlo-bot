@@ -30,8 +30,12 @@ Los `assetKey` del preset exportado deben coincidir con los nombres de archivo (
 1. **Preset** — Exportar JSON desde Studio (URL WS producción o spike, token, emociones, capacidades).
 2. **OTA / NVS** — Sustituir placeholders en `firmware/barlo/ota/websocket-ota.template.json` (`__BARLO_WS_URL__`, `__BARLO_WS_TOKEN__`) o recibir config por OTA xiaozhi.
 3. **Assets firmware** — Empaquetar sprites según `assetKey` en el bundle de assets del fork (mismos ids que el preset); build IDF con perfil `xiao-esp32s3-plus`.
-4. **Pantalla física** — SH1106 128×64: en placa el texto será **monocromo blanco**, no verde; el verde del Studio es solo preview UX.
+4. **Pantalla física** — SH1106 128×64: texto **blanco** 1-bit, ~una línea de pie (ver `apps/studio/docs/oled-hardware.md`).
 5. **Validar** — Tras flash: conexión WS real, `listen`, emoción `llm`, subtítulos / TTS en barra inferior del display.
+
+## Vistas funcionales (L0, sin placa)
+
+Studio → pestaña **Vistas funcionales**: prototipo **Clima** (icono + °C + leyenda verde). Recordatorios y cotizaciones: placeholder hasta `definir:` preset v2 / MCP.
 
 ## Spike vs producción
 

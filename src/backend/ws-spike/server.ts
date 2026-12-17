@@ -9,12 +9,20 @@ import {
   verifyBearerToken,
 } from './protocol.js';
 import { renderWsSpikeDevPlaygroundHtml } from './dev-playground.js';
+import { fetchOpenWeatherCurrent } from '../../weather/openweather.js';
 
 export interface BarloWsSpikeOptions {
   host?: string;
   port?: number;
   token?: string;
+  openWeatherApiKey?: string;
   onLog?: (line: string) => void;
+}
+
+function setDevCors(res: import('node:http').ServerResponse): void {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
 export interface BarloWsSpikeHandle {
@@ -59,12 +67,63 @@ export async function startBarloWsSpike(
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? DEFAULT_SPIKE_PORT;
   const token = options.token?.trim() || undefined;
+  const openWeatherApiKey = options.openWeatherApiKey?.trim() || undefined;
   const log = options.onLog ?? (() => {});
 
   const playgroundHtml = renderWsSpikeDevPlaygroundHtml();
 
   const httpServer = createServer((req, res) => {
+    setDevCors(res);
+    const hostHdr = req.headers.host ?? 'localhost';
     const pathOnly = req.url?.split('?')[0] ?? '/';
+
+    if (req.method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+
+    if (req.method === 'GET' && pathOnly === '/api/weather') {
+      void (async () => {
+        try {
+          if (!openWeatherApiKey) {
+            res.statusCode = 503;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'OPENWEATHER_API_KEY not configured on server' }));
+            return;
+          }
+          let city = '';
+          try {
+            const u = new URL(req.url ?? '/', `http://${hostHdr}`);
+            city = u.searchParams.get('city')?.trim() ?? '';
+          } catch {
+            city = '';
+          }
+          if (!city) {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'query city required' }));
+            return;
+          }
+          const mock = await fetchOpenWeatherCurrent(city, openWeatherApiKey);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(mock));
+          log(`weather city=${city} → ${mock.tempC}° ${mock.condition}`);
+        } catch (err) {
+          res.statusCode = 502;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(
+            JSON.stringify({
+              error: err instanceof Error ? err.message : 'weather fetch failed',
+            })
+          );
+        }
+      })();
+      return;
+    }
+
     if (req.method === 'GET' && (pathOnly === '/' || pathOnly === '/dev')) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/html; charset=utf-8');

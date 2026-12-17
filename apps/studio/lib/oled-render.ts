@@ -2,12 +2,95 @@ import type { RenderEntry } from '../../../src/mocks/display.js';
 
 export const OLED_LOGICAL_WIDTH = 128;
 export const OLED_LOGICAL_HEIGHT = 64;
-/** Primera fila de píxeles reservada a leyenda (texto verde terminal). */
-export const OLED_STATUS_TEXT_Y = 50;
-export const OLED_EYES_CENTER_Y = 24;
+export const OLED_CONTENT_BOTTOM_Y = 46;
+export const OLED_CAPTION_Y = 54;
+/** @deprecated usar OLED_CAPTION_Y */
+export const OLED_STATUS_TEXT_Y = OLED_CAPTION_Y;
+export const OLED_LEGEND_MAX_WIDTH = OLED_LOGICAL_WIDTH - 4;
+export const OLED_CAPTION_FONT_SIZE = 8;
+export const OLED_EYES_CENTER_Y = 22;
 
-/** Verde fosfórico para leyenda en preview Studio (en placa real el OLED es 1-bit blanco). */
-export const OLED_TERMINAL_GREEN = '#57ff57';
+/** Escala por defecto en Studio (pantalla más legible en desktop). */
+export const OLED_PREVIEW_PIXEL_SCALE = 3;
+
+export const OLED_DEVICE_FG = '#ffffff';
+export const OLED_STUDIO_ACCENT_GREEN = '#6dffb0';
+/** @deprecated leyenda en canvas = blanco OLED_DEVICE_FG */
+export const OLED_TERMINAL_GREEN = OLED_STUDIO_ACCENT_GREEN;
+
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function fitLegendLine(
+  ctx: CanvasRenderingContext2D,
+  line: string,
+  fontSize: number,
+  maxInnerWidth: number
+): string {
+  let text = line;
+  if (ctx.measureText(text).width <= maxInnerWidth) {
+    return text;
+  }
+  const ell = '…';
+  while (text.length > 2 && ctx.measureText(text + ell).width > maxInnerWidth) {
+    text = text.slice(0, -1);
+  }
+  return text + ell;
+}
+
+/** Una línea de pie centrada (sin pill), estilo placa 1-bit. */
+export function drawOledCaption(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  options: { y?: number; fontSize?: number; align?: 'center' | 'left' } = {}
+): void {
+  const line = text.trim();
+  if (!line) {
+    return;
+  }
+  const y = options.y ?? OLED_CAPTION_Y;
+  const fontSize = options.fontSize ?? OLED_CAPTION_FONT_SIZE;
+  const align = options.align ?? 'center';
+  ctx.font = `bold ${fontSize}px ui-monospace, monospace`;
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = OLED_DEVICE_FG;
+
+  const display = fitLegendLine(ctx, line, fontSize, OLED_LEGEND_MAX_WIDTH);
+  const textW = ctx.measureText(display).width;
+  const x =
+    align === 'left' ? 2 : Math.max(2, (OLED_LOGICAL_WIDTH - textW) / 2);
+  ctx.fillText(display, x, y);
+}
+
+/** @deprecated usar drawOledCaption */
+export const drawTerminalLegend = drawOledCaption;
+
+export function formatLegendLine(text: string, maxChars = 17): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxChars) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, maxChars - 1)}…`;
+}
 
 export const OLED_FACE_EMOTIONS = ['neutral', 'happy', 'sad', 'angry', 'surprised'] as const;
 export type OledFaceEmotion = (typeof OLED_FACE_EMOTIONS)[number];
@@ -49,7 +132,7 @@ export function statusMessageForActivity(mode: OledActivityMode, userMessage: st
   }
 }
 
-export function formatOledStatusLine(message: string, maxChars = 20): string {
+export function formatOledStatusLine(message: string, maxChars = 17): string {
   const trimmed = message.trim();
   if (!trimmed) {
     return '';
@@ -216,12 +299,7 @@ function drawStatusLegend(
     return;
   }
 
-  ctx.font = '9px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = OLED_TERMINAL_GREEN;
-  const metrics = ctx.measureText(line);
-  const x = Math.max(4, (OLED_LOGICAL_WIDTH - metrics.width) / 2);
-  ctx.fillText(line, x, OLED_STATUS_TEXT_Y);
+  drawOledCaption(ctx, line);
 }
 
 /** Dibuja frame 128×64 (escala en el canvas del llamador). */

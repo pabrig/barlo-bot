@@ -21,6 +21,9 @@ import {
 } from '../lib/ws-preview-bridge';
 import { OledDeviceFrame } from './oled-device-frame';
 import { OledPreviewCanvas } from './oled-preview-canvas';
+import { WidgetViewsPanel } from './widget-views-panel';
+
+type StudioTab = 'config' | 'vistas';
 
 const CAPABILITIES = [
   {
@@ -67,6 +70,7 @@ export function StudioApp() {
   const simAbortRef = useRef<AbortController | null>(null);
   const wsSessionRef = useRef<BarloWsPreviewSession | null>(null);
   const [wsPreview, setWsPreview] = useState<WsPreviewSnapshot>(initialWsPreviewSnapshot);
+  const [studioTab, setStudioTab] = useState<StudioTab>('config');
   const importRef = useRef<HTMLInputElement>(null);
 
   const refreshPreview = useCallback((emotion: string) => {
@@ -262,6 +266,41 @@ export function StudioApp() {
         </div>
       </header>
 
+      <nav
+        className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#0a0a0b]/90 backdrop-blur-md"
+        aria-label="Secciones Studio"
+      >
+        <div className="mx-auto flex max-w-7xl gap-2 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setStudioTab('config')}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              studioTab === 'config'
+                ? 'bg-indigo-500 text-white'
+                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+            }`}
+          >
+            Configuración
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudioTab('vistas')}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              studioTab === 'vistas'
+                ? 'bg-indigo-500 text-white'
+                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+            }`}
+          >
+            Vistas funcionales
+          </button>
+        </div>
+      </nav>
+
+      {studioTab === 'vistas' ? (
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+          <WidgetViewsPanel />
+        </div>
+      ) : (
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:py-10">
         <div className="flex flex-col gap-6 lg:col-span-7 xl:col-span-8">
           <section className="studio-panel">
@@ -498,10 +537,11 @@ export function StudioApp() {
           <section className="studio-panel ring-1 ring-indigo-500/10">
             <SectionHeader
               title="Dispositivo"
-              lead="Vista de la pantalla OLED (ojos + leyenda). No es el sprite final del firmware."
+              lead="Preview 128×64 fiel al SH1106: contenido arriba, una línea de pie en blanco (~8px). Ver oled-hardware.md."
             />
             <OledDeviceFrame
-              caption={`${preset.display.emotions[oledEmotion]?.label ?? oledEmotion} · ${previewActivityLive}${wsDrivesPreview ? ' · live' : ''}`}
+              caption={`${preset.display.emotions[oledEmotion]?.label ?? oledEmotion}${wsDrivesPreview ? ' · live' : ''}`}
+              subtitle={previewActivityLive}
             >
               <OledPreviewCanvas
                 emotion={oledEmotion}
@@ -510,9 +550,10 @@ export function StudioApp() {
                 assetKey={activeAssetKey}
               />
             </OledDeviceFrame>
-            <p className="mt-4 mb-3 text-xs text-zinc-500">
-              Ojos tipo óvalo vertical (blanco). Leyenda en verde terminal, sin barra separadora — ver{' '}
-              <span className="font-mono text-zinc-400">apps/studio/docs/oled-sprites.md</span> para exportar tus PNG.
+            <p className="mt-4 mb-3 text-xs leading-relaxed text-zinc-500">
+              PNG opcionales en{' '}
+              <span className="font-mono text-zinc-400">public/oled-sprites/</span> — ver{' '}
+              <span className="font-mono text-zinc-400">apps/studio/docs/oled-sprites.md</span>.
             </p>
             <label className="mb-3 flex flex-col gap-1.5 text-sm text-zinc-300">
               Texto de prueba
@@ -639,6 +680,7 @@ export function StudioApp() {
           </section>
         </aside>
       </div>
+      )}
     </div>
   );
 }

@@ -20,7 +20,8 @@ export function loadDotEnv(filename = '.env'): void {
     ) {
       value = value.slice(1, -1);
     }
-    if (process.env[key] === undefined) {
+    const existing = process.env[key];
+    if (existing === undefined || existing === '') {
       process.env[key] = value;
     }
   }
