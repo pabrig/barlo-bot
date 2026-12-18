@@ -80,6 +80,16 @@ V4 no corre en CI hasta Lote 0 complete `apps/studio/package.json` (gate documen
 2. Import JSON (file input) con re-validación.
 3. Documentación en `apps/studio/README.md`.
 
+### Lote E.1 — Calendario propose/commit + alert
+
+Ver [calendar-e1-spec.md](./calendar-e1-spec.md).
+
+| # | Comando | Éxito | Criterios |
+|---|---------|-------|-----------|
+| VE1 | `npm test -- tests/gateway_calendar_e1.test.ts` | exit 0 | CE1–CE5 |
+| VE2 | `npm run typecheck` | exit 0 | — |
+| VE3 | `npm test` | exit 0 | regresión |
+
 ### Lote D (posterior, MVP2b) — Backend
 
 1. `definir:` feature `barlo-studio-api` o extender spec con gate humano.

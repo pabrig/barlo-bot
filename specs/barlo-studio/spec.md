@@ -23,7 +23,7 @@ El usuario descarga `barlo-preset-v1.json` y (futuro) lo aplica vía OTA/NVS o b
 ### Fuera de alcance (MVP2a)
 
 - Backend HTTP (OTA emulado, cuentas, multi-dispositivo).
-- Calendarios OAuth, MCP de servidor y recordatorios programados (borrador: [calendar-mcp-borrador.md](./calendar-mcp-borrador.md)).
+- Calendarios OAuth, MCP de servidor y recordatorios programados (E.1: [calendar-e1-spec.md](./calendar-e1-spec.md); visión: [calendar-mcp-borrador.md](./calendar-mcp-borrador.md)).
 
 ### Fuera de alcance (MVP2b — feature o lote posterior; ver borrador calendario)
 
@@ -111,7 +111,7 @@ Validación: `schemas/barlo-preset-v1.schema.json` + Ajv en tests.
 | ID | Criterio | Cómo se prueba |
 |----|----------|----------------|
 | C1 | Schema v1 y fixture `fixtures/barlo-preset-v1-minimal.json` existen y el fixture valida | Test `C1:` + V7 |
-| C2 | `apps/studio` compila con Vite sin errores | `npm run studio:build` V4 |
+| C2 | `apps/studio` compila con Next.js sin errores | `npm run studio:build` V4 |
 | C3 | Preset inválido rechazado; válido aceptado | Test `C3:` Ajv |
 | C4 | Repo no contiene URLs/tokens de producción en presets ejemplo | Test `C4:` grep/allowlist |
 | C5 | Preview importa `DisplayMock` desde `src/mocks/display.ts` (no copia divergente) | Test `C5:` resolución de módulo + V8 |
@@ -124,4 +124,6 @@ Validación: `schemas/barlo-preset-v1.schema.json` + Ajv en tests.
 - [x] Ninguno para MVP2a estático
 - [ ] Backend / prod (MVP2b): gate explícito antes de desplegar API
 
-**Aprobaciones:** (vacío)
+**Aprobaciones:**
+
+- Aprobado: `.env.example`
