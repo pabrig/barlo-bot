@@ -9,7 +9,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "tsx --test $(ls tests/*.test.ts | grep -v barlo_studio_build.test.ts | tr '\\n' ' ')",
+    "test:studio-build": "tsx --test tests/barlo_studio_build.test.ts",
     "demo": "tsx scripts/demo-terminal.ts",
     "validate-preset": "tsx scripts/validate-preset.ts",
     "studio:dev": "npm run dev --prefix apps/studio",
