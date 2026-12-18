@@ -31,7 +31,7 @@ specs/barlo-studio/*
 | V1 | `npm run lint` | exit 0 | C5 |
 | V2 | `npm run typecheck` | exit 0 | C5 |
 | V3 | `npm test` | exit 0, &lt; 10 s | C1,C3–C5,C7,C8 |
-| V4 | `npm run studio:build` | exit 0 | C2,C6 |
+| V4 | `npm run studio:build && npm run test:studio-build` | exit 0 | C2,C6 |
 | V5 | `npm run validate-preset` | exit 0 | C1,C3 |
 | V7 | `npm run validate-preset -- fixtures/barlo-preset-v1-minimal.json` | exit 0 | C1 |
 | V8 | `node -e "import('./apps/studio/src/preview.ts')"` o test C5 que importe preview | resuelve DisplayMock | C5 |
@@ -79,6 +79,16 @@ V4 no corre en CI hasta Lote 0 complete `apps/studio/package.json` (gate documen
 1. localStorage borrador (opcional, sin secretos obligatorios).
 2. Import JSON (file input) con re-validación.
 3. Documentación en `apps/studio/README.md`.
+
+### Lote E.1 — Calendario propose/commit + alert
+
+Ver [calendar-e1-spec.md](./calendar-e1-spec.md).
+
+| # | Comando | Éxito | Criterios |
+|---|---------|-------|-----------|
+| VE1 | `npm test -- tests/gateway_calendar_e1.test.ts` | exit 0 | CE1–CE5 |
+| VE2 | `npm run typecheck` | exit 0 | — |
+| VE3 | `npm test` | exit 0 | regresión |
 
 ### Lote D (posterior, MVP2b) — Backend
 

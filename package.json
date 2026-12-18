@@ -9,11 +9,17 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "tsx --test $(ls tests/*.test.ts | grep -v barlo_studio_build.test.ts | tr '\\n' ' ')",
+    "test:studio-build": "tsx --test tests/barlo_studio_build.test.ts",
     "demo": "tsx scripts/demo-terminal.ts",
     "validate-preset": "tsx scripts/validate-preset.ts",
     "studio:dev": "npm run dev --prefix apps/studio",
-    "studio:build": "npm run build --prefix apps/studio"
+    "studio:build": "npm run build --prefix apps/studio",
+    "studio:build:gateway": "BARLO_STUDIO_BASE_PATH=/studio npm run build --prefix apps/studio",
+    "ws:spike": "tsx scripts/ws-spike-server.ts",
+    "ws:spike:client": "tsx scripts/ws-spike-client.ts",
+    "weather:check": "tsx scripts/openweather-check.ts",
+    "gateway:dev": "tsx scripts/barlo-gateway.ts"
   },
   "keywords": [
     "xiaozhi-esp32",
@@ -27,6 +33,7 @@
   "devDependencies": {
     "@eslint/js": "^9.21.0",
     "@types/node": "^22.13.9",
+    "@types/ws": "^8.18.2",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "eslint": "^9.21.0",
@@ -34,5 +41,10 @@
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.25.0",
     "vite": "^6.2.0"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.4.1",
+    "googleapis": "^191.0.0",
+    "ws": "^8.23.3"
   }
 }

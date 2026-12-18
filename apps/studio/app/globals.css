@@ -3,54 +3,376 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --visor-amber: #c4923a;
+    --visor-phosphor: #d4bc8a;
+    --visor-red: #b84a38;
+    --visor-ice: #6a9098;
+    --visor-dim: #5a5348;
+  }
+
   html {
     color-scheme: dark;
   }
 
   body {
-    @apply antialiased text-[0.9375rem] leading-relaxed text-zinc-100;
-    background-color: #0a0a0b;
-    background-image:
-      radial-gradient(ellipse 90% 55% at 50% -25%, rgba(99, 102, 241, 0.18), transparent 55%),
-      radial-gradient(ellipse 50% 35% at 100% 0%, rgba(129, 140, 248, 0.1), transparent 50%),
-      radial-gradient(ellipse 40% 30% at 0% 100%, rgba(79, 70, 229, 0.08), transparent 45%);
-    background-attachment: fixed;
+    @apply font-mono text-[0.9rem] leading-relaxed text-visor-phosphor;
+    background-color: #000;
+    text-shadow: 0 0 6px rgba(196, 146, 58, 0.12);
+    animation: visor-flicker 5s linear infinite;
+  }
+
+  body::before {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(40, 12, 8, 0.18) 100%);
+  }
+
+  body::after {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    opacity: 0.12;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.65) 3px
+    );
   }
 }
 
 @layer components {
+  .studio-shell {
+    @apply relative z-10 min-h-screen;
+  }
+
+  .studio-hud-bar {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 font-mono text-[0.65rem] uppercase tracking-widest sm:px-6;
+    border-color: rgba(196, 146, 58, 0.22);
+    color: var(--visor-dim);
+    background: rgba(8, 8, 8, 0.94);
+    text-shadow: none;
+  }
+
+  .studio-hud-bar span.studio-hud-ok {
+    color: var(--visor-amber);
+    text-shadow: 0 0 6px rgba(196, 146, 58, 0.2);
+  }
+
+  .studio-header {
+    @apply relative border-b border-visor-amber/20 bg-black;
+  }
+
+  .studio-header-frame {
+    @apply relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12;
+  }
+
+  .studio-header-frame::before,
+  .studio-header-frame::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(196, 146, 58, 0.35);
+    pointer-events: none;
+  }
+
+  .studio-header-frame::before {
+    top: 1rem;
+    left: 1rem;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .studio-header-frame::after {
+    bottom: 1rem;
+    right: 1rem;
+    border-left: none;
+    border-top: none;
+  }
+
+  .studio-prompt-line {
+    @apply font-mono text-sm text-visor-amber;
+    text-shadow: 0 0 8px rgba(196, 146, 58, 0.18);
+  }
+
+  .studio-logo-main {
+    @apply font-brand text-5xl uppercase leading-none tracking-wide text-visor-phosphor sm:text-6xl lg:text-7xl;
+    text-shadow: 0 0 16px rgba(196, 146, 58, 0.22);
+  }
+
+  .studio-logo-sub {
+    @apply text-visor-amber;
+    text-shadow: 0 0 10px rgba(196, 146, 58, 0.25);
+  }
+
+  .studio-logo-tag {
+    @apply mb-2 font-mono text-xs uppercase tracking-[0.4em] text-visor-dim;
+  }
+
+  .studio-tagline {
+    @apply mt-4 font-mono text-base uppercase tracking-widest text-visor-ice sm:text-lg;
+    text-shadow: none;
+  }
+
+  .studio-lead {
+    @apply mt-3 max-w-xl font-mono text-sm leading-relaxed text-visor-dim;
+    text-shadow: none;
+  }
+
+  .studio-hero-scan {
+    @apply relative border border-visor-amber/20 p-3;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(196, 146, 58, 0.03),
+      rgba(196, 146, 58, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .studio-hero-img {
+    filter: sepia(0.85) hue-rotate(330deg) saturate(1.8) brightness(0.62) contrast(1.05);
+    opacity: 0.88;
+  }
+
+  .studio-cursor {
+    @apply inline-block w-[0.55em] animate-visor-blink bg-visor-amber;
+    height: 1em;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    box-shadow: 0 0 6px rgba(196, 146, 58, 0.35);
+  }
+
+  .studio-nav {
+    @apply sticky top-0 z-20 border-b border-visor-amber/15 bg-black/95;
+  }
+
+  .studio-tab {
+    @apply border border-visor-faint bg-black px-4 py-2 font-mono text-xs uppercase tracking-widest text-visor-dim transition;
+  }
+
+  .studio-tab:hover {
+    @apply border-visor-amber/30 text-visor-phosphor;
+  }
+
+  .studio-tab--active {
+    @apply border-visor-amber/40 text-visor-amber;
+    background-color: rgba(196, 146, 58, 0.06);
+    box-shadow: inset 0 0 10px rgba(196, 146, 58, 0.06);
+  }
+
+  .studio-tab--active::before {
+    content: '> ';
+    color: var(--visor-amber);
+  }
+
   .studio-panel {
-    @apply rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-6;
+    @apply relative border border-visor-amber/20 bg-black p-5 sm:p-6;
+  }
+
+  .studio-panel::before,
+  .studio-panel::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(106, 144, 152, 0.35);
+    pointer-events: none;
+  }
+
+  .studio-panel::before {
+    top: 4px;
+    left: 4px;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .studio-panel::after {
+    bottom: 4px;
+    right: 4px;
+    border-left: none;
+    border-top: none;
+  }
+
+  .studio-panel--accent {
+    box-shadow: inset 0 0 20px rgba(196, 146, 58, 0.04);
   }
 
   .studio-input {
-    @apply min-h-11 w-full rounded-xl border border-white/[0.08] bg-black/25 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition;
-    @apply focus:border-indigo-400/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25;
+    @apply min-h-10 w-full border border-visor-amber/20 bg-black px-3 py-2 font-mono text-sm text-visor-phosphor placeholder:text-visor-faint;
+  }
+
+  .studio-input:focus {
+    @apply border-visor-amber/40 outline-none;
+    box-shadow: 0 0 0 1px rgba(196, 146, 58, 0.15);
   }
 
   .studio-input-mono {
-    @apply studio-input font-mono text-[0.8125rem];
+    @apply studio-input text-[0.8125rem];
   }
 
   .studio-btn-primary {
-    @apply min-h-11 rounded-full bg-indigo-500 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition;
-    @apply hover:bg-indigo-400 active:scale-[0.99];
+    @apply min-h-10 border border-visor-amber/50 bg-visor-amber/5 px-4 font-mono text-xs uppercase tracking-widest text-visor-amber transition;
+  }
+
+  .studio-btn-primary:hover:not(:disabled) {
+    @apply bg-visor-amber/15 text-visor-phosphor;
+  }
+
+  .studio-btn-primary:disabled {
+    @apply opacity-40;
   }
 
   .studio-btn-secondary {
-    @apply min-h-11 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 text-sm font-medium text-zinc-100 transition;
-    @apply hover:border-indigo-400/30 hover:bg-white/[0.06];
+    @apply min-h-10 border border-visor-ice/35 bg-black px-4 font-mono text-xs uppercase tracking-widest text-visor-ice transition;
+  }
+
+  .studio-btn-secondary:hover:not(:disabled) {
+    background-color: rgba(106, 144, 152, 0.08);
   }
 
   .studio-section-title {
-    @apply font-brand text-lg font-bold tracking-tight text-white sm:text-xl;
+    @apply font-mono text-base font-semibold uppercase tracking-widest text-visor-amber sm:text-lg;
+    text-shadow: 0 0 8px rgba(196, 146, 58, 0.12);
+  }
+
+  .studio-section-title::before {
+    content: '[ ';
+    color: var(--visor-dim);
+  }
+
+  .studio-section-title::after {
+    content: ' ]';
+    color: var(--visor-dim);
   }
 
   .studio-section-lead {
-    @apply mt-1.5 font-sans text-[0.9rem] leading-relaxed text-zinc-500;
+    @apply mt-2 font-mono text-xs leading-relaxed text-visor-dim;
+    text-shadow: none;
   }
 
   .studio-label {
-    @apply font-sans text-[0.9rem] text-zinc-300;
+    @apply font-mono text-xs uppercase tracking-wide text-visor-phosphor;
+  }
+
+  .studio-hint {
+    @apply font-mono text-xs text-visor-amber;
+    text-shadow: none;
+    opacity: 0.85;
+  }
+
+  .studio-muted {
+    @apply text-visor-dim;
+    text-shadow: none;
+  }
+
+  .studio-inset {
+    @apply border border-visor-amber/10 bg-black p-4;
+  }
+
+  .studio-details {
+    @apply studio-inset px-3 py-2 text-xs text-visor-dim;
+  }
+
+  .studio-chip {
+    @apply border border-visor-faint bg-black px-3 py-2 font-mono text-xs uppercase tracking-wider text-visor-dim transition;
+  }
+
+  .studio-chip--active {
+    @apply border-visor-amber/30 text-visor-amber;
+    background-color: rgba(196, 146, 58, 0.07);
+  }
+
+  .studio-selectable {
+    @apply border border-visor-amber/10 bg-black transition;
+  }
+
+  .studio-selectable:hover {
+    @apply border-visor-amber/30;
+  }
+
+  .studio-selectable--active {
+    @apply border-visor-amber/30;
+    background-color: rgba(196, 146, 58, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(196, 146, 58, 0.1);
+  }
+
+  .studio-status {
+    @apply border px-3 py-2 font-mono text-xs;
+  }
+
+  .studio-status--idle {
+    @apply border-visor-amber/10 text-visor-dim;
+  }
+
+  .studio-status--ok {
+    @apply border-visor-amber/30 text-visor-phosphor;
+    background-color: rgba(196, 146, 58, 0.06);
+  }
+
+  .studio-status--error {
+    @apply border-visor-red/40 text-visor-red;
+    background-color: rgba(184, 74, 56, 0.1);
+  }
+
+  .studio-toggle-track {
+    @apply relative h-5 w-14 shrink-0 border border-visor-dim bg-black font-mono text-[9px] leading-5 transition;
+  }
+
+  .studio-toggle-track--on {
+    @apply border-visor-amber/40 text-visor-amber;
+    box-shadow: inset 0 0 6px rgba(196, 146, 58, 0.12);
+  }
+
+  .studio-toggle-thumb {
+    @apply hidden;
+  }
+
+  .studio-toggle-label {
+    @apply block text-center uppercase tracking-wider;
+  }
+
+  .oled-screen-bezel {
+    box-shadow:
+      inset 0 0 0 1px rgba(196, 146, 58, 0.12),
+      inset 0 10px 28px rgba(0, 0, 0, 0.9);
+  }
+
+  .studio-device-shell {
+    @apply border border-visor-amber/20 bg-black px-3 pb-3 pt-2;
+  }
+
+  .studio-device-shell-header {
+    @apply mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-visor-dim;
+  }
+
+  .studio-link {
+    @apply text-xs text-visor-dim underline-offset-2 hover:text-visor-amber hover:underline;
+    text-shadow: none;
+  }
+
+  .studio-log-type {
+    @apply text-visor-ice;
+  }
+
+  .studio-live {
+    @apply text-visor-amber;
+    text-shadow: 0 0 6px rgba(196, 146, 58, 0.25);
+  }
+
+  .studio-key {
+    @apply text-visor-ice;
+  }
+
+  .studio-accent-red {
+    @apply text-visor-red;
+    text-shadow: none;
   }
 }
