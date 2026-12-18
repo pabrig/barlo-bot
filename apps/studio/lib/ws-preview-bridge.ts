@@ -59,6 +59,19 @@ export function applyServerMessage(prev: WsPreviewSnapshot, raw: ServerMsg): WsP
     };
   }
 
+  if (type === 'alert') {
+    const message = typeof raw.message === 'string' ? raw.message : prev.message;
+    const emotion = typeof raw.emotion === 'string' ? raw.emotion : prev.emotion;
+    return {
+      ...prev,
+      sessionId,
+      activity: 'idle',
+      message,
+      emotion,
+      lastEvent: 'alert',
+    };
+  }
+
   if (type === 'tts') {
     const state = raw.state;
     if (state === 'start') {

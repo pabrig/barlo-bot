@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Plus_Jakarta_Sans } from 'next/font/google';
+import { IBM_Plex_Mono, VT323 } from 'next/font/google';
 import './globals.css';
 
-const brandFont = Plus_Jakarta_Sans({
+const displayFont = VT323({
   subsets: ['latin'],
   variable: '--font-brand',
   display: 'swap',
-  weight: ['600', '700', '800'],
+  weight: '400',
 });
 
-const uiFont = DM_Sans({
+const monoFont = IBM_Plex_Mono({
   subsets: ['latin'],
   variable: '--font-ui',
   display: 'swap',
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`h-full dark ${brandFont.variable} ${uiFont.variable}`}>
-      <body className="min-h-full font-sans">{children}</body>
+    <html lang="es" className={`h-full dark ${displayFont.variable} ${monoFont.variable}`}>
+      <body className="min-h-full font-mono">{children}</body>
     </html>
   );
 }

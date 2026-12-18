@@ -33,7 +33,14 @@ export type OutboundJson =
     }
   | { session_id: string; type: 'stt'; text: string }
   | { session_id: string; type: 'llm'; emotion: string; text: string }
-  | { session_id: string; type: 'tts'; state: 'start' | 'stop' | 'sentence_start'; text?: string };
+  | { session_id: string; type: 'tts'; state: 'start' | 'stop' | 'sentence_start'; text?: string }
+  | {
+      type: 'alert';
+      status: string;
+      message: string;
+      emotion: string;
+      session_id?: string;
+    };
 
 export function newSessionId(): string {
   return randomUUID();

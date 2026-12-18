@@ -10,6 +10,8 @@ import {
 } from './protocol.js';
 import { renderWsSpikeDevPlaygroundHtml } from './dev-playground.js';
 import { fetchOpenWeatherCurrent } from '../../weather/openweather.js';
+import { broadcastJson } from './broadcast.js';
+import type { OutboundJson } from './protocol.js';
 
 export interface BarloWsSpikeOptions {
   host?: string;
@@ -124,6 +126,44 @@ export async function startBarloWsSpike(
       return;
     }
 
+    if (req.method === 'POST' && pathOnly === '/api/dev/alert') {
+      void (async () => {
+        try {
+          const chunks: Buffer[] = [];
+          for await (const chunk of req) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          }
+          const parsed = JSON.parse(
+            chunks.length ? Buffer.concat(chunks).toString('utf8') : '{}'
+          ) as Record<string, unknown>;
+          const message = parsed.message;
+          if (typeof message !== 'string' || !message.trim()) {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'message required' }));
+            return;
+          }
+          const payload: OutboundJson = {
+            type: 'alert',
+            status: typeof parsed.status === 'string' ? parsed.status : 'info',
+            message: message.trim(),
+            emotion: typeof parsed.emotion === 'string' ? parsed.emotion : 'neutral',
+            ...(typeof parsed.session_id === 'string' ? { session_id: parsed.session_id } : {}),
+          };
+          const sent = broadcastJson(connectedClients, payload);
+          log(`broadcast alert → ${sent} client(s): ${payload.message}`);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: true, clients: sent }));
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ error: 'invalid_json' }));
+        }
+      })();
+      return;
+    }
+
     if (req.method === 'GET' && (pathOnly === '/' || pathOnly === '/dev')) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -137,6 +177,7 @@ export async function startBarloWsSpike(
   });
 
   const wss = new WebSocketServer({ noServer: true });
+  const connectedClients = new Set<WebSocket>();
 
   httpServer.on('upgrade', (req, socket, head) => {
     if (!authorizeHandshake(req, token)) {
@@ -152,6 +193,7 @@ export async function startBarloWsSpike(
   });
 
   wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+    connectedClients.add(ws);
     let sessionId = newSessionId();
     let handshook = false;
     const deviceId = headerValue(req, 'device-id') ?? 'unknown';
@@ -193,6 +235,7 @@ export async function startBarloWsSpike(
     });
 
     ws.on('close', () => {
+      connectedClients.delete(ws);
       log(`disconnect session=${sessionId}`);
     });
   });

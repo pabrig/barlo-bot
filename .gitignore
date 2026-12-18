@@ -7,3 +7,4 @@ apps/studio/.next/
 coverage/
 .DS_Store
 *.log
+.barlo-gateway/

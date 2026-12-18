@@ -6,6 +6,17 @@ import {
   initialWsPreviewSnapshot,
 } from '../apps/studio/lib/ws-preview-bridge.js';
 
+test('ws preview: applyServerMessage maneja alert OLED', () => {
+  const next = applyServerMessage(initialWsPreviewSnapshot(), {
+    type: 'alert',
+    message: 'Recordatorio',
+    emotion: 'neutral',
+    status: 'calendar',
+  });
+  assert.equal(next.lastEvent, 'alert');
+  assert.equal(next.message, 'Recordatorio');
+});
+
 test('ws preview: applyServerMessage sigue turno stt llm tts', () => {
   let s = initialWsPreviewSnapshot();
   s = applyServerMessage(s, {

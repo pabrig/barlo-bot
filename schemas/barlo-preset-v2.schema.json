@@ -1,0 +1,124 @@
+{
+  "$id": "https://barlo-bot.local/schemas/barlo-preset-v2.schema.json",
+  "title": "Barlo Preset v2 (borrador)",
+  "description": "v1 + services/integrations/reminders; no exportado por Studio hasta gate preset v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profile",
+    "display",
+    "connections",
+    "capabilities",
+    "services",
+    "confirmPolicy"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "locale", "hardwareProfileId"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locale": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "hardwareProfileId": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "controller", "emotions"],
+      "properties": {
+        "width": { "const": 128 },
+        "height": { "const": 64 },
+        "controller": { "enum": ["SH1106", "SSD1306"] },
+        "emotions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "assetKey"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "assetKey": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" }
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transportPreference", "websocket"],
+      "properties": {
+        "transportPreference": { "const": "websocket" },
+        "websocket": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "token", "version"],
+          "properties": {
+            "url": { "type": "string", "pattern": "^(ws|wss)://" },
+            "token": { "type": "string", "maxLength": 512 },
+            "version": { "type": "integer", "minimum": 1, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mcp", "glyphPush", "aec"],
+      "properties": {
+        "mcp": { "type": "boolean" },
+        "glyphPush": { "type": "boolean" },
+        "aec": { "type": "boolean" }
+      }
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["voiceBackendUrl"],
+      "properties": {
+        "voiceBackendUrl": { "type": "string", "pattern": "^https?://" }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "calendars": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "accountLabel", "enabled"],
+            "properties": {
+              "provider": { "enum": ["google", "microsoft", "apple"] },
+              "accountLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "calendarId": { "type": "string", "maxLength": 256 },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "reminders": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultLeadMinutes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 10080 },
+          "minItems": 1
+        },
+        "channels": {
+          "type": "array",
+          "items": { "enum": ["voice", "oled"] }
+        }
+      }
+    },
+    "confirmPolicy": { "const": "always" }
+  }
+}
