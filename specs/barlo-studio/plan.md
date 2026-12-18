@@ -31,7 +31,7 @@ specs/barlo-studio/*
 | V1 | `npm run lint` | exit 0 | C5 |
 | V2 | `npm run typecheck` | exit 0 | C5 |
 | V3 | `npm test` | exit 0, &lt; 10 s | C1,C3–C5,C7,C8 |
-| V4 | `npm run studio:build` | exit 0 | C2,C6 |
+| V4 | `npm run studio:build && npm run test:studio-build` | exit 0 | C2,C6 |
 | V5 | `npm run validate-preset` | exit 0 | C1,C3 |
 | V7 | `npm run validate-preset -- fixtures/barlo-preset-v1-minimal.json` | exit 0 | C1 |
 | V8 | `node -e "import('./apps/studio/src/preview.ts')"` o test C5 que importe preview | resuelve DisplayMock | C5 |
